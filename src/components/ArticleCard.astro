@@ -20,7 +20,7 @@ const Heading = featured ? 'h1' : heading;
 >
   <i class="mesh" aria-hidden="true"></i>
   <div class="relative"><Meta article={article} /></div>
-  <Heading class:list={['display relative mt-4', featured ? 'display-xl max-w-[10ch]' : 'display-md max-w-[16ch]', featured && cover && 'lg:text-[clamp(3.4rem,7.5vw,6.75rem)]']}>
+  <Heading class:list={['display mt-4', featured ? 'display-xl max-w-[10ch]' : 'display-md max-w-[16ch]', featured && cover && 'lg:text-[clamp(3.4rem,7.5vw,6.75rem)]']}>
     <a href={articleUrl(article)} class="card-link" aria-label={featured ? title : undefined}>{featured ? title.split(/\s+/).map((word, i) => <Fragment><span class="rise inline-block" style={`--i:${i}`}>{word}</span>{' '}</Fragment>) : title}</a>
   </Heading>
   <p class:list={['relative mt-5 max-w-[34rem] leading-snug font-medium', featured ? 'text-lg sm:text-xl' : 'text-lg']}>{description}</p>

@@ -172,6 +172,21 @@ try {
       const wrong = await page.locator('.stories .story:visible').evaluateAll((cards, type) => cards.filter((c) => type !== 'All' && c.dataset.type !== type).length, type);
       if (wrong || !(await page.locator('.stories .story:visible').count())) problems.push(`filter ${type} is wrong`);
     }
+    // A click on the button, the picture or the empty corner of a card opens the story, not only the title.
+    for (const [width, spot] of [[390, 'button'], [1440, 'button'], [1440, 'picture'], [1440, 'corner']]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(base);
+      const card = page.locator('.story').first();
+      if (!(await card.count())) break;
+      const target = { button: card.getByText('Read the story'), picture: card.locator('img').first(), corner: card }[spot];
+      if (!(await target.count())) continue;
+      await target.evaluate((el) => el.scrollIntoView({ block: 'center' })); // The picture floats, so waiting until it stands still takes forever.
+      await page.waitForTimeout(900);
+      const box = await target.boundingBox();
+      if (spot === 'corner') await page.mouse.click(box.x + box.width - 60, box.y + 30);
+      else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await page.waitForURL(/\/news\//, { timeout: 4000 }).catch(() => problems.push(`${width}px: a click on the ${spot} of the first card does not open the story`));
+    }
     // Years from now, no event may still be shown as upcoming.
     await page.clock.setFixedTime(new Date('2099-01-01'));
     for (const path of ['', '/calendar']) {

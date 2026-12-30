@@ -8,7 +8,9 @@
 [data-accent='purple'] { --accent-2: var(--coral); --accent-3: var(--blue); }
 [data-accent='yellow'] { --accent-2: var(--coral); --accent-3: var(--mint); }
 
-.mesh { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+/* Behind the text without giving the text a position: the link of a card must be able to cover the whole card. */
+.glow { isolation: isolate; }
+.mesh { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .mesh::before, .mesh::after { content: ''; position: absolute; width: 75%; aspect-ratio: 1; border-radius: 50%; }
 .mesh::before { top: -45%; right: -18%; background: radial-gradient(closest-side, var(--accent-2), transparent); animation: drift 16s ease-in-out infinite alternate; }
 .mesh::after { bottom: -60%; left: -22%; background: radial-gradient(closest-side, var(--accent-3), transparent); opacity: 0.6; animation: drift 21s ease-in-out infinite alternate-reverse; }
