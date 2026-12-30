@@ -132,16 +132,16 @@ export async function renderArticle(article: Article, { picture, email, url }: A
 
   // Title, text and picture together in one colored frame. Smaller than the banner on the
   // homepage, so that a visitor who opens the story sees right away that something happened.
-  const size = data.title.length > 40 ? 'text-[clamp(2.1rem,4.4vw,3.75rem)]' : 'text-[clamp(2.6rem,5.6vw,5rem)]';
+  const size = data.title.length > 40 ? 'text-[clamp(2.1rem,5vw,2.9rem)]' : 'text-[clamp(2.6rem,6.5vw,4rem)]';
   const look = cover?.cutout ? 'object-contain drop-shadow-[0_24px_32px_rgb(0_0_0/0.28)]' : 'rounded-3xl object-cover';
 
   return `
 <a href="${escape(to('/'))}" data-pagefind-ignore class="mb-2 inline-flex min-h-11 items-center gap-2 font-semibold text-soft hover:text-ink">${icon(LEFT, 18)}All stories</a>
-<header data-accent="${accent}" class="surface relative flex flex-col p-6 sm:p-10 lg:min-h-[25rem] lg:px-14 lg:py-12 ${cover ? 'lg:pr-[40%]' : ''}">
+<header data-accent="${accent}" class="surface relative flex flex-col p-6 sm:p-10 lg:min-h-[23rem] ${cover ? 'lg:pr-[40%]' : ''}">
   <p class="font-semibold">${data.type} · ${escape(data.category)}${data.draft ? '<span class="ml-2 rounded-full bg-ink px-3 py-1 text-sm text-page">Draft</span>' : ''}</p>
   <h1 class="display mt-3 max-w-[14ch] ${size}">${escape(data.title)}</h1>
   <p class="mt-4 max-w-[36rem] text-lg leading-snug font-medium sm:text-xl">${escape(data.description)}</p>
-  ${cover ? `<div class="mt-6 flex items-center justify-center lg:absolute lg:inset-y-10 lg:right-14 lg:mt-0 lg:w-[30%]">${await picture(cover, {
+  ${cover ? `<div class="mt-6 flex items-center justify-center lg:absolute lg:inset-y-10 lg:right-10 lg:mt-0 lg:w-[30%]">${await picture(cover, {
     widths: [320, 480, 640, 960, 1280], max: 1600, sizes: '(min-width: 64rem) 32rem, 80vw', eager: true,
     class: `mx-auto h-auto w-auto max-w-full max-h-44 sm:max-h-64 lg:max-h-full ${look}`,
   })}</div>` : ''}
@@ -152,7 +152,7 @@ export async function renderArticle(article: Article, { picture, email, url }: A
 </header>
 ${data.type === 'Rumors' ? '<p class="mt-5 rounded-card bg-ink px-6 py-5 text-lg font-semibold text-page sm:px-10">This is a rumor. Apple has not confirmed it.</p>' : ''}
 ${data.slides ? `<div class="mt-5">${await gallery(data.slides, accent, 'Slides', picture)}</div>` : ''}
-<div class="mx-auto mt-8 max-w-[48rem] lg:mt-12">
+<div class="mt-8 lg:mt-12">
 <div class="prose max-w-none!">${await renderBlocks(article.blocks, accent, picture)}</div>
 ${data.tags.length ? `<ul class="mt-10 flex flex-wrap gap-2" aria-label="Tags">${data.tags.map((tag) => `<li class="rounded-full bg-surface px-4 py-2 text-[0.95rem] font-medium">#${escape(tag.replace(/^#/, ''))}</li>`).join('')}</ul>` : ''}
 <div data-pagefind-ignore>

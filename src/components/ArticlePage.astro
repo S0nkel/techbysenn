@@ -30,10 +30,10 @@ const jsonLd = {
 ---
 <Base title={data.title} description={data.description} image={shareImage} article={{ published: data.date, updated: data.updated }}>
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll('<', '\\u003c')} />
-  <div class="wrap">
+  <div class="wrap max-w-[54rem]!">
     <article data-pagefind-body set:html={await renderArticle(article, { picture, email: SITE.email, url })} />
     {related.length > 0 && (
-      <section class="mx-auto mt-16 max-w-[48rem]">
+      <section class="mt-16">
         <h2 class="display display-md mb-6">Read also</h2>
         <ReadAlso articles={related} />
       </section>
