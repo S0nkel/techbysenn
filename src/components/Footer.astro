@@ -4,30 +4,63 @@ import { SITE, to } from '../site';
 import ArrowButton from './ArrowButton.astro';
 import Buddy from './Buddy.astro';
 
-const links = [
-  ...getMenu(),
-  { label: 'About', href: to('/about') },
-  { label: 'Contact', href: to('/contact') },
-  { label: 'Privacy', href: to('/privacy') },
-  { label: 'RSS', href: to('/rss.xml') },
+const columns = [
+  { title: 'Explore', links: [...getMenu(), { label: 'Search', href: to('/search') }] },
+  { title: 'Info', links: [{ label: 'About', href: to('/about') }, { label: 'Contact', href: to('/contact') }, { label: 'Privacy', href: to('/privacy') }] },
+  { title: 'Follow', links: [{ label: 'TikTok', href: SITE.tiktok }, { label: 'RSS feed', href: to('/rss.xml') }] },
 ];
+const year = new Date().toLocaleDateString('en', { year: 'numeric', timeZone: 'Europe/Brussels' });
 ---
 <footer class="mt-32 bg-surface">
   <div class="wrap relative">
     <div class="absolute right-[12%] bottom-full h-27 w-36 overflow-hidden"><Buddy pose="peek" class="mt-2 w-36" /></div>
   </div>
-  <div class="wrap flex flex-col gap-10 py-14">
-    <div class="flex flex-wrap items-center justify-between gap-6">
-      <p class="display text-[2rem]">{SITE.name}</p>
-      <ArrowButton href={SITE.tiktok} external>Follow on TikTok</ArrowButton>
+  <div class="wrap pt-14 pb-8 lg:pt-20">
+    <div class="grid gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1fr)_auto]">
+      <div>
+        <a href={to('/')} class="display inline-block rounded-lg text-[2rem] sm:text-[2.5rem]">{SITE.name}</a>
+        <p class="mt-3 mb-7 max-w-[24rem] text-lg leading-snug text-soft">Apple news in plain English. Every story lists its sources.</p>
+        <ArrowButton href={SITE.tiktok} external>Follow on TikTok</ArrowButton>
+      </div>
+      <nav aria-label="Footer" class="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:gap-x-20">
+        {columns.map(({ title, links }) => (
+          <div>
+            <h2 class="mb-2 text-sm font-semibold text-soft">{title}</h2>
+            <ul>
+              {links.map(({ label, href }) => (
+                <li><a href={href} rel={href.startsWith('http') ? 'noopener' : undefined} class="foot-link inline-block py-1.5 font-semibold">{label}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
     </div>
-    <nav aria-label="Footer">
-        <ul class="flex flex-wrap gap-x-7 gap-y-1">
-          {links.map((item) => (
-            <li><a href={item.href} class="block py-2 font-semibold hover:underline">{item.label}</a></li>
-          ))}
-        </ul>
-    </nav>
-    <p class="max-w-prose text-sm leading-relaxed text-soft">{SITE.disclaimer}</p>
+    <div class="mt-14 flex flex-wrap items-center justify-between gap-x-10 gap-y-5 border-t border-line pt-7 text-sm leading-relaxed text-soft">
+      <div class="max-w-[46rem]">
+        <p class="font-semibold text-ink">© <span data-year>{year}</span> {SITE.name}. All rights reserved.</p>
+        <p class="mt-1">{SITE.disclaimer} Apple product names and logos are trademarks of Apple Inc.</p>
+      </div>
+      <a href="#top" id="to-top" class="inline-flex h-11 items-center gap-2 rounded-full bg-raised px-5 font-semibold text-ink">
+        Back to top
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.5v-15M5.5 11 12 4.5l6.5 6.5"></path></svg>
+      </a>
+    </div>
   </div>
 </footer>
+
+<style>
+  .foot-link { background: linear-gradient(var(--color-go), var(--color-go)) 0 calc(100% - 0.3rem) / 0 2px no-repeat; transition: background-size 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .foot-link:is(:hover, :focus-visible) { background-size: 100% 2px; }
+  #to-top svg { transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  #to-top:hover svg { transform: translateY(-3px); }
+</style>
+
+<script>
+  // The year stays right, also when the site was last built in an older year.
+  document.querySelector('[data-year]')!.textContent = String(new Date().getFullYear());
+  document.querySelector('#to-top')!.addEventListener('click', (event) => {
+    event.preventDefault();
+    scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    document.querySelector<HTMLElement>('#content')?.focus({ preventScroll: true });
+  });
+</script>

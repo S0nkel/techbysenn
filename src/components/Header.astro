@@ -10,7 +10,7 @@ const here = Astro.url.pathname.replace(/(\.html|\/)$/, '') || '/';
 const color = (label: string) => (label in CATEGORIES ? CATEGORY_ACCENT[label as Category] : 'yellow');
 const current = (href: string) => (here === href ? 'page' : undefined);
 ---
-<div id="top" class="sticky top-0 z-20 bg-page">
+<div class="sticky top-0 z-20 bg-page">
 <header class="wrap relative flex h-18 items-center gap-2">
   <a href={to("/")} class="mr-auto rounded-lg text-xl font-extrabold tracking-[-0.04em]">{SITE.name}</a>
 

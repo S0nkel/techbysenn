@@ -187,6 +187,10 @@ try {
       else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
       await page.waitForURL(/\/news\//, { timeout: 4000 }).catch(() => problems.push(`${width}px: a click on the ${spot} of the first card does not open the story`));
     }
+    await page.goto(base);
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await page.click('#to-top');
+    await page.waitForFunction(() => scrollY === 0, null, { timeout: 4000 }).catch(() => problems.push('Back to top does not work'));
     // Years from now, no event may still be shown as upcoming.
     await page.clock.setFixedTime(new Date('2099-01-01'));
     for (const path of ['', '/calendar']) {
