@@ -2,7 +2,7 @@ import {CogIcon} from '@sanity/icons/Cog'
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
 import {EditIcon} from '@sanity/icons/Edit'
 import {ImagesIcon} from '@sanity/icons/Images'
-import {defineArrayMember, defineField, defineType} from 'sanity'
+import {ALL_FIELDS_GROUP, defineArrayMember, defineField, defineType} from 'sanity'
 import {apiVersion, timeZone} from '../env'
 import {hasCheck, hasText, publicId, toSlug} from '../logic/article'
 import {AccentInput} from '../ui/AccentInput'
@@ -16,8 +16,10 @@ export const article = defineType({
   name: 'article',
   title: 'Artikel',
   type: 'document',
+  __experimental_formPreviewTitle: false,
   icon: DocumentTextIcon,
   groups: [
+    {...ALL_FIELDS_GROUP, hidden: true},
     {name: 'write', title: 'Schrijven', icon: EditIcon, default: true},
     {name: 'slides', title: 'Slides', icon: ImagesIcon},
     {name: 'settings', title: 'Instellingen', icon: CogIcon},
@@ -159,7 +161,7 @@ export const article = defineType({
       title: 'Categorie',
       type: 'string',
       group: 'settings',
-      options: {list: CATEGORIES},
+      options: {list: CATEGORIES.map((name) => ({title: name, value: name}))},
       validation: (rule) => rule.required().error('Kies een categorie bij Instellingen.'),
     }),
     defineField({

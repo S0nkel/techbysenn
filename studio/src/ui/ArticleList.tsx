@@ -4,8 +4,18 @@ import {Badge, Box, Card, Flex, Spinner, Stack, Text} from '@sanity/ui'
 import {useEffect, useState} from 'react'
 import {IntentButton, useClient} from 'sanity'
 import {usePaneRouter} from 'sanity/structure'
+import {styled} from 'styled-components'
 import {apiVersion, timeZone} from '../env'
 import {filterEntries, toEntries, type ArticleLike, type Entry, type Filter} from '../logic/article'
+
+/** De hele rij is een link, dus geen onderstreping. */
+const RowLink = styled.div`
+  a {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+`
 
 type Row = ArticleLike & {title?: string; category?: string; image?: string}
 
@@ -85,9 +95,11 @@ export function ArticleList({options}: {options?: {filter?: Filter}}) {
       {!entries && !failed && <Flex justify="center" padding={5}><Spinner /></Flex>}
       {entries?.length === 0 && <Box padding={4}><Text muted align="center">{EMPTY[filter]}</Text></Box>}
       {entries?.map((entry) => (
-        <ChildLink key={entry.id} childId={entry.id}>
-          <ArticleRow entry={entry} />
-        </ChildLink>
+        <RowLink key={entry.id}>
+          <ChildLink childId={entry.id}>
+            <ArticleRow entry={entry} />
+          </ChildLink>
+        </RowLink>
       ))}
     </Stack>
   )

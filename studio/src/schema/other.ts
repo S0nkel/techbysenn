@@ -13,6 +13,7 @@ export const event = defineType({
   name: 'event',
   title: 'Kalender',
   type: 'document',
+  __experimental_formPreviewTitle: false,
   icon: CalendarIcon,
   validation: (rule) => rule.custom(noCheck),
   fields: [
@@ -83,6 +84,7 @@ export const page = defineType({
   name: 'page',
   title: 'Pagina',
   type: 'document',
+  __experimental_formPreviewTitle: false,
   icon: DocumentIcon,
   validation: (rule) => rule.custom(noCheck),
   fields: [
@@ -108,6 +110,7 @@ export const homepage = defineType({
   name: 'homepage',
   title: 'Startpagina',
   type: 'document',
+  __experimental_formPreviewTitle: false,
   icon: HomeIcon,
   validation: (rule) => rule.custom(noCheck),
   fields: [
@@ -158,6 +161,7 @@ export const settings = defineType({
   name: 'settings',
   title: 'Instellingen',
   type: 'document',
+  __experimental_formPreviewTitle: false,
   icon: CogIcon,
   fields: [
     defineField({name: 'siteName', title: 'Naam van de site', type: 'string', validation: (rule) => rule.required().error('Vul de naam van de site in.')}),
