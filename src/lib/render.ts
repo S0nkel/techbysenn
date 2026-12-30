@@ -130,27 +130,29 @@ export async function renderArticle(article: Article, { picture, email, url }: A
   const typo = `mailto:${email}?subject=${encodeURIComponent(`Typo in "${data.title}"`)}&body=${encodeURIComponent(`${url}\n\nWhat is wrong:\n\nWhat it should be:\n`)}`;
   const heading = (text: string) => `<h2 class="text-xl font-extrabold tracking-[-0.03em]">${text}</h2>`;
 
-  // Title, text and picture together in one colored frame.
-  const size = data.title.length > 40 ? 'display-lg' : cover ? 'text-[clamp(3.4rem,7.5vw,6.75rem)]' : 'display-xl';
+  // Title, text and picture together in one colored frame. Smaller than the banner on the
+  // homepage, so that a visitor who opens the story sees right away that something happened.
+  const size = data.title.length > 40 ? 'text-[clamp(2.1rem,4.4vw,3.75rem)]' : 'text-[clamp(2.6rem,5.6vw,5rem)]';
   const look = cover?.cutout ? 'object-contain drop-shadow-[0_24px_32px_rgb(0_0_0/0.28)]' : 'rounded-3xl object-cover';
 
   return `
-<header data-accent="${accent}" class="surface relative flex min-h-[28rem] flex-col p-6 sm:p-10 lg:min-h-[36rem] lg:p-14 ${cover ? 'lg:mb-10 lg:pr-[44%]' : ''}">
+<a href="${escape(to('/'))}" data-pagefind-ignore class="mb-2 inline-flex min-h-11 items-center gap-2 font-semibold text-soft hover:text-ink">${icon(LEFT, 18)}All stories</a>
+<header data-accent="${accent}" class="surface relative flex flex-col p-6 sm:p-10 lg:min-h-[25rem] lg:px-14 lg:py-12 ${cover ? 'lg:pr-[40%]' : ''}">
   <p class="font-semibold">${data.type} · ${escape(data.category)}${data.draft ? '<span class="ml-2 rounded-full bg-ink px-3 py-1 text-sm text-page">Draft</span>' : ''}</p>
-  <h1 class="display mt-4 max-w-[12ch] ${size}">${escape(data.title)}</h1>
-  <p class="mt-6 max-w-[36rem] text-lg leading-snug font-medium sm:text-xl">${escape(data.description)}</p>
-  ${cover ? `<div class="mt-8 flex flex-1 items-center justify-center lg:absolute lg:top-10 lg:right-14 lg:-bottom-10 lg:mt-0 lg:w-[36%]">${await picture(cover, {
+  <h1 class="display mt-3 max-w-[14ch] ${size}">${escape(data.title)}</h1>
+  <p class="mt-4 max-w-[36rem] text-lg leading-snug font-medium sm:text-xl">${escape(data.description)}</p>
+  ${cover ? `<div class="mt-6 flex items-center justify-center lg:absolute lg:inset-y-10 lg:right-14 lg:mt-0 lg:w-[30%]">${await picture(cover, {
     widths: [320, 480, 640, 960, 1280], max: 1600, sizes: '(min-width: 64rem) 32rem, 80vw', eager: true,
-    class: `mx-auto h-auto w-auto max-w-full max-h-[28rem] lg:max-h-full ${look}`,
+    class: `mx-auto h-auto w-auto max-w-full max-h-44 sm:max-h-64 lg:max-h-full ${look}`,
   })}</div>` : ''}
-  <p class="mt-auto pt-10 font-medium text-soft" data-pagefind-ignore>
+  <p class="mt-auto pt-6 font-medium text-soft" data-pagefind-ignore>
     <time datetime="${isoDay(data.date)}">${formatDate(data.date)}</time> · ${readingMinutes(article)} min read
     ${updated ? `<span class="block">Updated <time datetime="${isoDay(updated)}">${formatDate(updated)}</time></span>` : ''}
   </p>
 </header>
 ${data.type === 'Rumors' ? '<p class="mt-5 rounded-card bg-ink px-6 py-5 text-lg font-semibold text-page sm:px-10">This is a rumor. Apple has not confirmed it.</p>' : ''}
 ${data.slides ? `<div class="mt-5">${await gallery(data.slides, accent, 'Slides', picture)}</div>` : ''}
-<div class="mx-auto mt-14 max-w-[48rem] lg:mt-20">
+<div class="mx-auto mt-8 max-w-[48rem] lg:mt-12">
 <div class="prose max-w-none!">${await renderBlocks(article.blocks, accent, picture)}</div>
 ${data.tags.length ? `<ul class="mt-10 flex flex-wrap gap-2" aria-label="Tags">${data.tags.map((tag) => `<li class="rounded-full bg-surface px-4 py-2 text-[0.95rem] font-medium">#${escape(tag.replace(/^#/, ''))}</li>`).join('')}</ul>` : ''}
 <div data-pagefind-ignore>
