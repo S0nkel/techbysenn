@@ -29,6 +29,7 @@ for (const file of html) {
     if (!target) problems.push(`${file}: dead link ${link}`);
     else if (hash && !read(target).includes(`id="${hash}"`)) problems.push(`${file}: dead anchor ${link}`);
   }
+  if (source.includes('http-equiv="refresh"')) continue; // Only leads an old link to the new one.
   const main = visible(source.match(/<main.*<\/main>/s)?.[0] ?? '');
   if (main.trim().split(' ').length < 12) problems.push(`${file}: page is (almost) empty`);
   const text = `${visible(source)} ${[...source.matchAll(/(?:alt|aria-label|content|placeholder)="([^"]*)"/g)].map((m) => decode(m[1])).join(' ')}`;
@@ -48,12 +49,12 @@ for (const file of html) {
 // sitemap, RSS or search, or as an image. With SANITY_READ_TOKEN drafts are checked by name too.
 const now = Date.now();
 const secret = process.env.CHECK_DRAFTS === '1' || Boolean(process.env.SANITY_READ_TOKEN);
-const all = await ask('*[_type == "article"]{_id, title, publishAt, "slug": slug.current}', secret ? 'raw' : 'published');
+const all = await ask('*[_type == "article"]{_id, title, publishAt, "slug": slug.current, previousSlugs}', secret ? 'raw' : 'published');
 const online = all.filter((a) => !a._id.startsWith('drafts.') && !(Date.parse(a.publishAt) > now));
 const hidden = all.filter((a) => !online.some((o) => o._id === a._id.replace(/^drafts\./, '')));
 const pages = files.filter((f) => /^news\/.*\.html$/.test(f)).map((f) => f.slice(5, -5));
 for (const page of pages)
-  if (!online.some((a) => page === a.slug || page.replace(/-\d+$/, '') === a.slug)) problems.push(`news/${page} is online, but not published in Sanity`);
+  if (!online.some((a) => a.previousSlugs?.includes(page) || page === a.slug || page.replace(/-\d+$/, '') === a.slug)) problems.push(`news/${page} is online, but not published in Sanity`);
 for (const { slug } of online)
   if (!pages.includes(slug)) console.warn(`Note: "${slug}" is published but has no page yet. It was probably published during this build.`);
 for (const { slug, title } of hidden) {
@@ -61,7 +62,7 @@ for (const { slug, title } of hidden) {
   for (const file of files.filter((f) => /\.(html|xml|txt|json|js)$/.test(f)))
     for (const word of words) if (decode(read(file)).includes(word)) problems.push(`unpublished "${title}" leaks in ${file}`);
 }
-for (const file of html) if (/sanity\.(io|studio)/.test(read(file))) problems.push(`${file}: visitors would contact Sanity`);
+for (const file of html) if (file !== 'preview.html' && /sanity\.(io|studio)/.test(read(file))) problems.push(`${file}: visitors would contact Sanity`);
 for (const needed of ['sitemap-index.xml', 'rss.xml', 'robots.txt', 'og.png', '404.html', 'pagefind/pagefind.js'])
   if (!files.includes(needed)) problems.push(`missing: ${needed}`);
 

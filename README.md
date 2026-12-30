@@ -30,9 +30,9 @@ npm run preview
 
 ## Artikels en teksten aanpassen
 
-Dat doe je in je beheerpaneel: https://techbysenn.sanity.studio. Alles wat je daar publiceert, haalt de website op als ze opnieuw gebouwd wordt. Dat gebeurt nu elke nacht, of als je op GitHub bij **Actions > Publish website** op **Run workflow** klikt.
+Dat doe je in je beheerpaneel: https://techbysenn.sanity.studio. Als je daar iets publiceert of offline haalt, seint Sanity GitHub en wordt de website opnieuw gebouwd. Daarnaast gebeurt dat elk uur, voor ingeplande artikels. Zelf starten kan op GitHub: **Actions > Publish website > Run workflow**.
 
-Klopt er iets niet, dan stopt GitHub en blijft de vorige versie staan. De melding vind je op het tabblad **Actions**.
+Klopt er iets niet, dan stopt GitHub en blijft de vorige versie staan. Je krijgt dan een melding bij **Issues** op GitHub, en een mail.
 
 ## De site online zetten
 
@@ -42,7 +42,7 @@ Klopt er iets niet, dan stopt GitHub en blijft de vorige versie staan. De meldin
 2. Ga op GitHub naar **Settings > Pages** en kies bij **Source** voor **GitHub Actions**.
 3. Ga naar **Actions > Publish website** en klik op **Run workflow**.
 
-De site wordt elke nacht opnieuw gebouwd, zodat voorbije events verdwijnen. Na 60 dagen zonder wijzigingen kan GitHub dat pauzeren. Je zet het weer aan op het tabblad **Actions**.
+De site wordt elk uur opnieuw gebouwd, zodat ingeplande artikels verschijnen en voorbije events verdwijnen. GitHub pauzeert dat na 60 dagen zonder wijzigingen in de code; de workflow zet zichzelf daarom telkens weer aan.
 
 **Eigen domeinnaam:** vul die in bij **Settings > Pages > Custom domain**, volg de stappen van GitHub en start de workflow opnieuw. In de code hoeft niets te veranderen.
 
@@ -50,7 +50,7 @@ De site wordt elke nacht opnieuw gebouwd, zodat voorbije events verdwijnen. Na 6
 
 Dit werkt ook met een privérepository. Kies je repository, met als opdracht `npm run build` en als map `dist`. Stel de variabele `SITE_URL` in op je adres, bijvoorbeeld `https://jouwdomein.com`. Op Vercel moet je ook `cleanUrls` aanzetten in een bestand `vercel.json`. Het gratis plan van Vercel is alleen voor niet-commercieel gebruik.
 
-Pas dan ook de privacypagina in het paneel aan, want daar staat GitHub als host. De nachtelijke bouw moet je bij die dienst apart instellen.
+Pas dan ook de privacypagina in het paneel aan, want daar staat GitHub als host. De bouw elk uur moet je bij die dienst apart instellen.
 
 ## Testen
 

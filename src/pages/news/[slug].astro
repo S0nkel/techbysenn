@@ -1,99 +1,24 @@
 ---
-import ArrowButton from '../../components/ArrowButton.astro';
-import Blocks from '../../components/Blocks.astro';
-import Cover from '../../components/Cover.astro';
-import Gallery from '../../components/Gallery.astro';
-import Meta from '../../components/Meta.astro';
-import Share from '../../components/Share.astro';
-import StoryList from '../../components/StoryList.astro';
-import Base from '../../layouts/Base.astro';
-import { formatDate, getArticles, getRelated, isoDay, readingMinutes } from '../../lib/articles';
-import { SITE, to } from '../../site';
+import ArticlePage from '../../components/ArticlePage.astro';
+import { articleUrl, getArticles, getRedirects } from '../../lib/articles';
 
-export async function getStaticPaths() {
-  return getArticles().map((article) => ({
-    params: { slug: article.id },
-    props: { article, related: getRelated(article) },
-  }));
-}
-const { article, related } = Astro.props;
-const data = article.data;
-const shareImage = to(`/og/${article.id}.png`);
-const absolute = (path: string) => new URL(path, Astro.site).href;
-const publisher = { '@type': 'Organization', name: SITE.name, url: absolute(to('/')) };
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'NewsArticle',
-  headline: data.title,
-  description: data.description,
-  datePublished: data.date.toISOString(),
-  dateModified: (data.updated ?? data.date).toISOString(),
-  image: [absolute(shareImage)],
-  mainEntityOfPage: absolute(to(`/news/${article.id}`)),
-  articleSection: data.category,
-  author: publisher,
-  publisher,
-};
-const minutes = readingMinutes(article);
+export const getStaticPaths = () => [
+  ...getArticles().map((article) => ({ params: { slug: article.id }, props: { article, moved: false } })),
+  // The link was changed later on: the old address leads to the new one.
+  ...getRedirects().map(({ from, article }) => ({ params: { slug: from }, props: { article, moved: true } })),
+];
+const { article, moved } = Astro.props;
+const target = articleUrl(article);
 ---
-<Base title={data.title} description={data.description} image={shareImage} article={{ published: data.date, updated: data.updated }}>
-  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll('<', '\\u003c')} />
-  <article class="wrap" data-pagefind-body>
-    <header data-accent={data.accent} class:list={['surface relative flex min-h-[28rem] flex-col p-6 sm:p-10 lg:min-h-[36rem] lg:p-14', data.cover && 'lg:mb-10 lg:pr-[44%]']}>
-      <Meta article={article} />
-      {data.tags.length > 0 && <span hidden data-tags={data.tags.join(', ')} data-pagefind-index-attrs="data-tags"></span>}
-      <h1 class:list={['display mt-4 max-w-[12ch]', data.title.length > 40 ? 'display-lg' : data.cover ? 'text-[clamp(3.4rem,7.5vw,6.75rem)]' : 'display-xl']}>{data.title}</h1>
-      <p class="mt-6 max-w-[36rem] text-lg leading-snug font-medium sm:text-xl">{data.description}</p>
-      {data.cover && (
-        <div class="mt-8 flex flex-1 items-center justify-center lg:absolute lg:top-10 lg:right-14 lg:-bottom-10 lg:mt-0 lg:w-[36%]">
-          <Cover image={data.cover} eager sizes="(min-width: 64rem) 32rem, 80vw" class="max-h-[28rem] lg:max-h-full" />
-        </div>
-      )}
-      <div class="mt-auto flex flex-wrap items-center justify-between gap-4 pt-10" data-pagefind-ignore>
-        <p class="font-medium text-soft">
-          <time datetime={isoDay(data.date)}>{formatDate(data.date)}</time> · {minutes} min read
-          {data.updated && isoDay(data.updated) !== isoDay(data.date) && <span class="block">Updated <time datetime={isoDay(data.updated)}>{formatDate(data.updated)}</time></span>}
-        </p>
-      </div>
-    </header>
-
-    {data.type === 'Rumors' && (
-      <p class="mt-5 rounded-card bg-ink px-6 py-5 text-lg font-semibold text-page sm:px-10">
-        This is a rumor. Apple has not confirmed it.
-      </p>
-    )}
-
-    {data.slides && <div class="mt-5"><Gallery slides={data.slides} accent={data.accent} /></div>}
-
-    <div class="mt-14 grid grid-cols-[minmax(0,1fr)] gap-12 lg:mt-20 lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] lg:gap-20">
-      <div class="prose"><Blocks blocks={article.blocks} accent={data.accent} /></div>
-      <aside class="grid content-start gap-8 lg:pt-2" data-pagefind-ignore>
-        <section>
-          <h2 class="text-xl font-extrabold tracking-[-0.03em]">Sources</h2>
-          <ul class="mt-3 grid gap-1">
-            {data.sources.map((source) => (
-              <li><a href={source.url} rel="noopener" class="inline-block py-1.5 font-medium underline decoration-go decoration-2 underline-offset-4">{source.name}</a></li>
-            ))}
-          </ul>
-        </section>
-        {data.imageCredits && (
-          <section>
-            <h2 class="text-xl font-extrabold tracking-[-0.03em]">Images</h2>
-            <p class="mt-3 text-soft">{data.imageCredits}</p>
-          </section>
-        )}
-        <div class="flex flex-wrap gap-3">
-          <Share title={data.title} />
-          {data.tiktokUrl && <ArrowButton href={data.tiktokUrl} external>See it on TikTok</ArrowButton>}
-        </div>
-      </aside>
-    </div>
-  </article>
-
-  {related.length > 0 && (
-    <section class="wrap mt-24">
-      <h2 class="display display-lg mb-6">Read next</h2>
-      <StoryList articles={related} />
-    </section>
-  )}
-</Base>
+{moved ? (
+  <html lang="en">
+    <head>
+      <meta charset="utf-8" />
+      <title>This story has moved</title>
+      <meta http-equiv="refresh" content={`0;url=${target}`} />
+      <meta name="robots" content="noindex" />
+      <link rel="canonical" href={new URL(target, Astro.site).href} />
+    </head>
+    <body><a href={target}>This story has moved. Open it here.</a></body>
+  </html>
+) : <ArticlePage article={article} />}

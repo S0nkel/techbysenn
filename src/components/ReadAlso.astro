@@ -1,0 +1,25 @@
+---
+import { articleUrl, formatDate, type Article } from '../lib/articles';
+import Cover from './Cover.astro';
+/** Cards with a picture below an article. */
+interface Props { articles: Article[] }
+---
+<ul class="grid gap-5 sm:grid-cols-2">
+  {Astro.props.articles.map((article) => {
+    const { cover, accent, title, description, type, date } = article.data;
+    return (
+      <li data-accent={accent} class="relative flex flex-col overflow-hidden rounded-card bg-surface">
+        {cover && (
+          <div class="surface grid h-52 place-items-center rounded-none! p-5">
+            <Cover image={cover} sizes="(min-width: 40rem) 22rem, 88vw" class="max-h-42" />
+          </div>
+        )}
+        <div class="flex flex-1 flex-col p-6">
+          <h3 class="text-xl leading-tight font-extrabold tracking-[-0.03em]"><a href={articleUrl(article)} class="card-link">{title}</a></h3>
+          <p class="mt-2 line-clamp-2 text-soft">{description}</p>
+          <p class="mt-auto pt-4 text-[0.95rem] font-medium">{type} · {formatDate(date)}</p>
+        </div>
+      </li>
+    );
+  })}
+</ul>

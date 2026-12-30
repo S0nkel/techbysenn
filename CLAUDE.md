@@ -30,11 +30,15 @@ them while it is built, so visitors never contact Sanity.
 - `src/lib/articles.ts`: `getArticles()` is the only way pages read articles; it
   leaves out drafts and scheduled articles, and stops the build when one is not complete
 - `src/lib/events.ts`: calendar and the notice on top. `src/lib/pages.ts`: text pages
-- `src/components/Blocks.astro`: turns the blocks of an article into the page
+- `src/lib/render.ts`: the article page as HTML: title, author, cover, blocks, sources,
+  "Report a typo". The site and the preview (`src/pages/preview.astro`) share it, so
+  change the look of an article only here. `src/lib/model.ts` prepares the data
+- `.github/workflows/publish.yml`: rebuilds on a push, when Sanity calls it (webhook) and
+  every hour (scheduled articles). Opens a GitHub issue when it fails
 - `src/site.ts`: name and links (from the panel), categories. Use `to('/path')` for
   every internal link, because the site can live in a subfolder such as `/techbysenn`
 - `src/styles/global.css`: colors (light and dark), type, cards
-- `src/components/Gallery.astro`: the slide gallery, the signature part of the site
+- `src/styles/gallery.css` and `src/lib/gallery.ts`: the slide gallery, the signature part of the site
 - `src/content/news/` and `src/data/events.json`: the old files, no longer used. They
   stay until the owner says they can go
 

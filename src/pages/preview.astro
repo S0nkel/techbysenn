@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+---
+<Base title="Preview" noindex>
+  <div class="wrap max-w-[53rem]! pt-2">
+    <article id="preview" data-email={SITE.email} data-name={SITE.name}>
+      <h1 class="display display-lg mt-6">Preview</h1>
+      <p class="mt-5 text-xl font-medium">This page is only used by the owner of this site, to look at a story before it goes online. There is nothing to see here.</p>
+    </article>
+  </div>
+</Base>
+
+<script>
+  import { setupGalleries } from '../lib/gallery';
+  import { toArticle } from '../lib/model';
+  import { clean } from '../lib/query';
+  import { escape, renderArticle, type PictureMaker } from '../lib/render';
+  import { setupShare } from '../lib/share';
+
+  // Only the panel may send something to this page, and only this page's own panel gets an answer.
+  const PANELS = import.meta.env.DEV ? ['http://localhost:3333'] : ['https://techbysenn.sanity.studio'];
+  const box = document.querySelector<HTMLElement>('#preview')!;
+  const picture: PictureMaker = async (photo, options) =>
+    `<img src="${escape(photo.src)}" alt="${escape(photo.alt)}" width="${photo.width}" height="${photo.height}" class="${options.class ?? ''}">`;
+
+  if (window.parent !== window) {
+    window.addEventListener('message', async (event) => {
+      if (event.source !== window.parent || !PANELS.includes(event.origin) || event.data?.type !== 'techbysenn:draft') return;
+      try {
+        const article = toArticle(clean(event.data.article), 'preview', box.dataset.name!, true);
+        box.innerHTML = await renderArticle(article, { picture, email: box.dataset.email!, url: location.href });
+        setupGalleries(box);
+        setupShare();
+      } catch (error) {
+        console.error(error);
+        box.textContent = 'This draft cannot be shown yet.';
+      }
+    });
+    for (const panel of PANELS) window.parent.postMessage({ type: 'techbysenn:ready' }, panel);
+    // Links would lead away from the draft.
+    document.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) event.preventDefault();
+    }, true);
+  }
+</script>

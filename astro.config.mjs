@@ -9,7 +9,17 @@ const site = process.env.SITE_URL || 'http://localhost:4321';
 const base = process.env.BASE_PATH || '/';
 
 const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Brussels' });
-const calendarIsEmpty = (await ask(`count(*[_type == "event" && endDate >= "${today}"])`)) === 0;
+const { events, live, old } = await ask(`{
+  "events": count(*[_type == "event" && endDate >= "${today}"]),
+  "live": *[_type == "article"].slug.current,
+  "old": *[_type == "article"].previousSlugs[]
+}`);
+// Pages that exist but that a search engine should not list.
+const unlisted = [
+  '/search', '/preview',
+  ...(events === 0 ? ['/calendar'] : []),
+  ...old.filter((slug) => slug && !live.includes(slug)).map((slug) => `/news/${slug}`),
+];
 
 export default defineConfig({
   site,
@@ -22,7 +32,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   integrations: [
     sitemap({
-      filter: (page) => !/\/search$/.test(page) && !(calendarIsEmpty && /\/calendar$/.test(page)),
+      filter: (page) => !unlisted.some((path) => page.endsWith(path)),
     }),
   ],
   vite: { plugins: [tailwindcss()] },

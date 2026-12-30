@@ -4,8 +4,9 @@ on:
   push:
     branches: [main]
   schedule:
-    # Every night, so that past Apple events disappear from the site.
-    - cron: '17 1 * * *'
+    # Every hour: scheduled articles appear and past events disappear.
+    - cron: '23 * * * *'
+  # Also started by Sanity, as soon as something is published or taken offline.
   workflow_dispatch:
 
 permissions:
@@ -59,3 +60,32 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Tells the owner when it goes wrong. The website that is online stays as it is.
+  report:
+    needs: [build, deploy]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: De website kon niet bijgewerkt worden
+    steps:
+      - name: Report or solve
+        env:
+          OK: ${{ needs.build.result == 'success' && needs.deploy.result == 'success' }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh issue list --state open --author "app/github-actions" --json number,title --jq ".[] | select(.title == \"$TITLE\") | .number" | head -1)
+          if [ "$OK" = "true" ]; then
+            if [ -n "$open" ]; then gh issue close "$open" --comment "Opgelost: de website is weer bijgewerkt."; fi
+          elif [ -z "$open" ]; then
+            gh issue create --title "$TITLE" --assignee "$GITHUB_REPOSITORY_OWNER" --body "De vorige versie van de website staat nog gewoon online. Elk uur wordt het vanzelf opnieuw geprobeerd. Blijft deze melding open, vraag dan hulp aan Claude Code. Details: $RUN"
+          fi
+      # GitHub pauses a schedule after 60 days without changes in the code. This keeps it on.
+      - name: Keep the schedule on
+        if: github.event_name == 'schedule'
+        run: gh api -X PUT "repos/$GH_REPO/actions/workflows/publish.yml/enable"

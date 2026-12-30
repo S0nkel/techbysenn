@@ -1,0 +1,49 @@
+---
+import { getRelated, type Article } from '../lib/articles';
+import { picture } from '../lib/picture';
+import { renderArticle } from '../lib/render';
+import Base from '../layouts/Base.astro';
+import { SITE, to } from '../site';
+import ReadAlso from './ReadAlso.astro';
+
+interface Props { article: Article }
+const { article } = Astro.props;
+const { data } = article;
+const related = getRelated(article, 4);
+const shareImage = to(`/og/${article.id}.png`);
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const url = absolute(to(`/news/${article.id}`));
+const publisher = { '@type': 'Organization', name: SITE.name, url: absolute(to('/')) };
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'NewsArticle',
+  headline: data.title,
+  description: data.description,
+  datePublished: data.date.toISOString(),
+  dateModified: (data.updated ?? data.date).toISOString(),
+  image: [absolute(shareImage)],
+  mainEntityOfPage: url,
+  articleSection: data.category,
+  author: data.author.isSite ? publisher : { '@type': 'Person', name: data.author.name, url: data.author.links[0]?.url },
+  publisher,
+};
+---
+<Base title={data.title} description={data.description} image={shareImage} article={{ published: data.date, updated: data.updated }}>
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll('<', '\\u003c')} />
+  <div class="wrap max-w-[53rem]! pt-2">
+    <article data-pagefind-body set:html={await renderArticle(article, { picture, email: SITE.email, url })} />
+    {related.length > 0 && (
+      <section class="mt-16">
+        <h2 class="display display-md mb-6">Read also</h2>
+        <ReadAlso articles={related} />
+      </section>
+    )}
+  </div>
+</Base>
+
+<script>
+  import { setupGalleries } from '../lib/gallery';
+  import { setupShare } from '../lib/share';
+  setupGalleries();
+  setupShare();
+</script>

@@ -1,4 +1,4 @@
-import type { RawImage } from './sanity';
+import type { RawImage } from './query';
 
 export type Photo = { src: string; width: number; height: number; alt: string; cutout: boolean };
 

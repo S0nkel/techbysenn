@@ -13,7 +13,7 @@ const folder = (process.env.BASE_PATH || '').replace(/\/$/, '');
 const base = `http://localhost:${port}${folder}`;
 const articles = dev
   ? (await ask('*[_type == "article" && defined(slug.current)].slug.current', 'drafts')).map((slug) => `/news/${slug}`)
-  : readdirSync('dist', { recursive: true }).map(String).filter((f) => /^news\/.*\.html$/.test(f)).map((f) => `/${f.replace('.html', '')}`);
+  : readdirSync('dist', { recursive: true }).map(String).filter((f) => /^news\/.*\.html$/.test(f) && !readFileSync(`dist/${f}`, 'utf8').includes('http-equiv="refresh"')).map((f) => `/${f.replace('.html', '')}`);
 const top = dev ? [] : readdirSync('dist').filter((f) => f.endsWith('.html') && f !== 'index.html').map((f) => `/${f.replace('.html', '')}`);
 const pages = ['', ...top, ...articles];
 const widths = [390, 820, 1440];

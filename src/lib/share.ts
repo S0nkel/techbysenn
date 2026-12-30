@@ -1,13 +1,7 @@
----
-interface Props { title: string }
----
-<button type="button" id="share" data-title={Astro.props.title} class="needs-script inline-flex h-14 cursor-pointer items-center gap-3 rounded-full bg-ink px-6 font-semibold text-page">
-  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5M5 12v7.5h14V12"></path></svg>
-  <span role="status">Share</span>
-</button>
-
-<script>
-  const button = document.querySelector<HTMLButtonElement>('#share')!;
+/** The Share button: the share sheet of the device, or copy the link. */
+export function setupShare() {
+  const button = document.querySelector<HTMLButtonElement>('#share');
+  if (!button) return;
   const label = button.querySelector('span')!;
   button.addEventListener('click', async () => {
     const url = location.origin + location.pathname;
@@ -23,4 +17,4 @@ interface Props { title: string }
       if ((error as Error).name !== 'AbortError') label.textContent = 'Copy the link from the address bar';
     }
   });
-</script>
+}

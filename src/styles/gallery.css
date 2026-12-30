@@ -1,0 +1,78 @@
+/* The slide gallery, see src/lib/render.ts. */
+.gallery {
+  --slide: min(74vw, 24rem);
+  padding-block: clamp(1.5rem, 4vw, 3rem) clamp(1.25rem, 3vw, 2rem);
+  overflow: hidden;
+}
+.gallery .track {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  /* Room on both sides, so the first and last slide can sit in the middle too. */
+  padding: 0.75rem calc(50% - var(--slide) / 2) 2.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: 1.5rem;
+}
+.gallery .track::-webkit-scrollbar { display: none; }
+.gallery .track:focus-visible { outline-offset: -4px; }
+/* Without JavaScript there are no arrows, so keep the scrollbar in sight. */
+html:not(.has-theme-script) .gallery .track { scrollbar-width: auto; }
+.gallery .slide {
+  flex: 0 0 var(--slide);
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.16));
+}
+/* Slides grow a little as they reach the middle. */
+@supports (animation-timeline: view(inline)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .gallery .slide {
+      animation: middle linear both;
+      animation-timeline: view(inline);
+    }
+    @keyframes middle {
+      0%, 100% { scale: 0.86; }
+      50% { scale: 1; }
+    }
+  }
+}
+.gallery .bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: calc(100% - 2rem);
+  max-width: 24rem;
+  margin-inline: auto;
+  padding: 0.5rem;
+  border-radius: 99rem;
+  background: var(--raised);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.07);
+}
+.gallery button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 99rem;
+  background: var(--surface);
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.gallery .next { background: var(--color-go); color: #fff; }
+.gallery button:disabled { opacity: 0.35; cursor: default; }
+.gallery .dots { display: flex; flex: 1; gap: 4px; min-width: 0; }
+.gallery .dots i {
+  flex: 1;
+  height: 5px;
+  border-radius: 9px;
+  background: var(--ink);
+  opacity: 0.16;
+  transition: opacity 0.25s;
+}
+.gallery .dots i.on { opacity: 1; }
+.gallery .count { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gallery .count b { font-weight: inherit; }
