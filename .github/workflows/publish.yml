@@ -97,7 +97,7 @@ jobs:
           OK: ${{ needs.build.result == 'success' && needs.deploy.result == 'success' }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          open=$(gh issue list --state open --author "app/github-actions" --json number,title --jq ".[] | select(.title == \"$TITLE\") | .number" | head -1)
+          open=$(gh api "repos/$GH_REPO/issues?state=open&per_page=100" --jq ".[] | select(.user.login == \"github-actions[bot]\" and .title == \"$TITLE\") | .number" | head -1)
           if [ "$OK" = "true" ]; then
             if [ -n "$open" ]; then gh issue close "$open" --comment "Opgelost: de website is weer bijgewerkt."; fi
           elif [ -z "$open" ]; then
