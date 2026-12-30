@@ -1,0 +1,99 @@
+---
+import { articleUrl, formatDate, getArticles, getUsedCategories } from '../lib/articles';
+import { to } from '../site';
+import Buddy from './Buddy.astro';
+/** Search window that opens on every page: button, "/" or Ctrl/Cmd + K. Without script the button is a link to /search. */
+const latest = getArticles().slice(0, 3);
+const topics = getUsedCategories();
+---
+<dialog id="search-box" aria-label="Search">
+  <form action={to('/search')} method="get" class="flex items-center gap-3 border-b border-line py-3 pr-3 pl-6">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true" class="shrink-0"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+    <label for="live-q" class="sr-only">Search stories</label>
+    <input id="live-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search stories" class="h-13 min-w-0 flex-1 bg-transparent text-xl font-semibold outline-none placeholder:text-soft" />
+    <button type="button" data-close class="h-11 cursor-pointer rounded-full bg-surface px-5 font-semibold">Close</button>
+  </form>
+  <div class="min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">
+    <p role="status" class="px-2 pb-3 font-semibold text-soft empty:hidden"></p>
+    <ul class="results grid gap-2.5 empty:hidden"></ul>
+    <div class="none" hidden><Buddy pose="lost" class="mx-auto w-52" /></div>
+    <div class="idle">
+      {topics.length > 1 && (
+        <>
+          <p class="px-2 pb-3 font-semibold text-soft">Topics</p>
+          <ul class="mb-6 flex flex-wrap gap-2">
+            {topics.map(({ name, slug }) => <li><a href={to(`/${slug}`)} class="block rounded-full bg-surface px-5 py-2.5 font-semibold hover:bg-ink hover:text-page">{name}</a></li>)}
+          </ul>
+        </>
+      )}
+      {latest.length > 0 && (
+        <>
+          <p class="px-2 pb-3 font-semibold text-soft">Latest</p>
+          <ul class="grid gap-2.5">
+            {latest.map((article, i) => (
+              <li class="hit" data-accent={article.data.accent} style={`--i:${i + 1}`}>
+                <a href={articleUrl(article)} class="block rounded-3xl bg-surface px-5 py-4">
+                  <strong class="block text-xl leading-tight font-extrabold tracking-[-0.03em]">{article.data.title}</strong>
+                  <span class="mt-1 block text-soft">{article.data.type} · {formatDate(article.data.date)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { liveSearch } from '../lib/search';
+  const box = document.querySelector<HTMLDialogElement>('#search-box')!;
+  const input = box.querySelector<HTMLInputElement>('#live-q')!;
+  const search = liveSearch({
+    input,
+    status: box.querySelector('[role=status]')!,
+    list: box.querySelector('.results')!,
+    idle: box.querySelector<HTMLElement>('.idle'),
+    none: box.querySelector<HTMLElement>('.none'),
+    limit: 8,
+  });
+  const open = () => {
+    // The search page has its own field.
+    const own = document.querySelector<HTMLInputElement>('#results') && document.querySelector<HTMLInputElement>('#q');
+    if (own) return own.focus();
+    if (!box.open) box.showModal();
+    input.focus();
+    input.select();
+  };
+  document.querySelector('#search-open')?.addEventListener('click', (event) => {
+    const { ctrlKey, metaKey, shiftKey } = event as MouseEvent;
+    if (ctrlKey || metaKey || shiftKey) return; // Open in a new tab still works.
+    event.preventDefault();
+    open();
+  });
+  document.addEventListener('keydown', (event) => {
+    const typing = (event.target as Element).closest?.('input, textarea, select, [contenteditable]');
+    if (((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') || (event.key === '/' && !typing)) {
+      event.preventDefault();
+      open();
+    }
+  });
+  box.addEventListener('click', (event) => {
+    const target = event.target as Element;
+    if (target === box || target.closest('[data-close], a')) box.close();
+  });
+  // Arrow keys walk through the results, Enter opens the first one.
+  box.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const stops = [input, ...box.querySelectorAll<HTMLElement>('.hit a')].filter((el) => el.checkVisibility());
+    const next = stops[stops.indexOf(document.activeElement as HTMLElement) + (event.key === 'ArrowDown' ? 1 : -1)];
+    if (next) next.focus();
+    event.preventDefault();
+  });
+  input.form!.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const first = box.querySelector<HTMLAnchorElement>('.results a');
+    if (first) first.click();
+    else search();
+  });
+</script>

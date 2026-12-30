@@ -68,5 +68,9 @@ const imageUrl = new URL(image, Astro.site).href;
     {!bare && <Header />}
     <main id="content" tabindex="-1" class="flex-1 outline-none"><slot /></main>
     {!bare && <Footer />}
+    <script>
+      import { setupMotion } from '../lib/motion';
+      setupMotion();
+    </script>
   </body>
 </html>

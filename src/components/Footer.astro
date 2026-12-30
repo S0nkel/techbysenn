@@ -2,6 +2,7 @@
 import { getMenu } from '../lib/articles';
 import { SITE, to } from '../site';
 import ArrowButton from './ArrowButton.astro';
+import Buddy from './Buddy.astro';
 
 const links = [
   ...getMenu(),
@@ -11,7 +12,10 @@ const links = [
   { label: 'RSS', href: to('/rss.xml') },
 ];
 ---
-<footer class="mt-24 bg-surface">
+<footer class="mt-32 bg-surface">
+  <div class="wrap relative">
+    <div class="absolute right-[12%] bottom-full h-24 w-32 overflow-hidden"><Buddy pose="peek" class="w-32" /></div>
+  </div>
   <div class="wrap flex flex-col gap-10 py-14">
     <div class="flex flex-wrap items-center justify-between gap-6">
       <p class="display text-[2rem]">{SITE.name}</p>

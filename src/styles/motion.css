@@ -1,0 +1,85 @@
+/* Color and movement. Everything here is extra: without it the site is complete and readable.
+   "Reduce motion" switches it off, see the end of global.css. */
+
+/* Each accent has a second color that slowly drifts through it. */
+[data-accent='coral'] { --accent-2: var(--yellow); --accent-3: var(--purple); }
+[data-accent='blue'] { --accent-2: var(--purple); --accent-3: var(--mint); }
+[data-accent='mint'] { --accent-2: var(--blue); --accent-3: var(--yellow); }
+[data-accent='purple'] { --accent-2: var(--coral); --accent-3: var(--blue); }
+[data-accent='yellow'] { --accent-2: var(--coral); --accent-3: var(--mint); }
+
+.mesh { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.mesh::before, .mesh::after { content: ''; position: absolute; width: 75%; aspect-ratio: 1; border-radius: 50%; }
+.mesh::before { top: -45%; right: -18%; background: radial-gradient(closest-side, var(--accent-2), transparent); animation: drift 16s ease-in-out infinite alternate; }
+.mesh::after { bottom: -60%; left: -22%; background: radial-gradient(closest-side, var(--accent-3), transparent); opacity: 0.6; animation: drift 21s ease-in-out infinite alternate-reverse; }
+@keyframes drift { from { transform: translate(-14%, -6%) scale(0.9); } to { transform: translate(12%, 16%) scale(1.2); } }
+
+/* A soft light that follows the mouse over a colored card. */
+.glow::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.4s;
+  background: radial-gradient(26rem circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / var(--glow, 0.38)), transparent 70%);
+}
+@media (hover: hover) { .glow:hover::after { opacity: 1; } }
+:root[data-theme='dark'] { --glow: 0.09; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --glow: 0.09; } }
+
+/* First view: words and buttons come up one after the other. */
+.rise { animation: rise 0.55s calc(var(--i, 0) * 60ms) cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(1.6rem); } }
+.pop { animation: pop 0.65s 0.1s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; transform-origin: 50% 100%; }
+@keyframes pop { from { transform: translateY(35%) scale(0.7); opacity: 0; } }
+
+/* A cover that floats, and leans a little towards the mouse. */
+.float { transform: translate(var(--px, 0), var(--py, 0)); transition: transform 0.35s ease-out; }
+.float img { animation: float 7s ease-in-out infinite; }
+@keyframes float { 0%, 100% { transform: translateY(6px) rotate(-0.6deg); } 50% { transform: translateY(-8px) rotate(0.8deg); } }
+
+/* While scrolling, cards grow into place. Never hidden: only position and size change. */
+@supports (animation-timeline: view()) {
+  .story:not(.featured), article[data-until], .grow, main ul > li.surface, .prose > :is(figure, .box, .steps) {
+    animation: grow linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 75%;
+  }
+}
+@keyframes grow { from { transform: translateY(4rem) scale(0.93); } }
+
+/* Cards and buttons answer to the mouse. */
+@media (hover: hover) {
+  .story:not(.featured), article[data-until] { transition: box-shadow 0.35s, translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .story:not(.featured):hover, article[data-until]:hover, main ul > li.surface:hover { translate: 0 -6px; box-shadow: 0 24px 50px -12px rgb(0 0 0 / 0.22); }
+  main ul > li.surface { transition: box-shadow 0.35s, translate 0.35s; }
+  .story picture img { transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), rotate 0.5s; }
+  .story:hover picture img { scale: 1.05; rotate: -1.5deg; }
+  .arrow svg { transition: none; }
+  :is(a, button):hover > .arrow svg, .story:hover .arrow svg { animation: arrow 0.45s cubic-bezier(0.3, 0, 0.2, 1); }
+}
+@keyframes arrow { 0% { transform: none; } 49% { transform: translateX(130%); } 50% { transform: translateX(-130%); } 100% { transform: none; } }
+.arrow { overflow: hidden; }
+:is(a, button):active > .arrow { scale: 0.92; }
+
+/* How far you are in a story. */
+.progress { position: fixed; inset: 0 0 auto; z-index: 40; height: 4px; background: var(--color-go); transform: scaleX(0); transform-origin: 0 0; }
+@supports (animation-timeline: scroll()) {
+  .progress { animation: progress linear both; animation-timeline: scroll(root); }
+}
+@keyframes progress { to { transform: scaleX(1); } }
+
+/* The theme switch: the new colors spread from the button. */
+html.switching main { view-transition-name: none; }
+html.switching::view-transition-old(root) { animation: none; }
+html.switching::view-transition-new(root) { animation: spread 0.55s cubic-bezier(0.4, 0, 0.2, 1) both; }
+@keyframes spread { from { clip-path: circle(0 at var(--sx) var(--sy)); } to { clip-path: circle(150vmax at var(--sx) var(--sy)); } }
+
+/* Search window. */
+#search-box { width: min(46rem, 100vw - 1.5rem); max-height: min(44rem, 100dvh - 2rem); margin: clamp(0.75rem, 9vh, 7rem) auto auto; padding: 0; border: 0; border-radius: 2rem; background: var(--page); color: var(--ink); box-shadow: 0 40px 120px rgb(0 0 0 / 0.4); overflow: hidden; }
+#search-box[open] { display: flex; flex-direction: column; animation: window 0.3s cubic-bezier(0.2, 0.9, 0.2, 1); }
+#search-box::backdrop { background: rgb(0 0 0 / 0.5); animation: fade 0.3s; }
+@keyframes window { from { opacity: 0; transform: translateY(-1.5rem) scale(0.95); } }
+@keyframes fade { from { opacity: 0; } }
+.hit { animation: rise 0.3s calc(var(--i, 0) * 35ms) cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.hit a { transition: background-color 0.2s; }
+.hit a:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--accent, var(--mint)) 45%, var(--page)); }
+.hit .thumb { background: linear-gradient(var(--accent, var(--mint)), color-mix(in srgb, var(--accent, var(--mint)) 25%, var(--page))); }
+.hit img { transition: scale 0.3s; }
+.hit a:is(:hover, :focus-visible) img { scale: 1.12; }

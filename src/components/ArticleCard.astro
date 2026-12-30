@@ -13,19 +13,21 @@ const Heading = featured ? 'h1' : heading;
   data-accent={accent}
   data-type={type}
   class:list={[
-    'story surface group/card relative flex flex-col',
-    featured ? 'min-h-[34rem] p-6 sm:p-10 lg:min-h-[42rem] lg:p-14' : 'min-h-[26rem] p-6 sm:p-8',
+    'story surface glow relative flex flex-col',
+    featured ? 'featured min-h-[34rem] p-6 sm:p-10 lg:min-h-[42rem] lg:p-14' : 'min-h-[26rem] p-6 sm:p-8',
     featured && cover && 'lg:mb-10 lg:pr-[44%]',
   ]}
 >
-  <Meta article={article} />
-  <Heading class:list={['display mt-4', featured ? 'display-xl max-w-[10ch]' : 'display-md max-w-[16ch]', featured && cover && 'lg:text-[clamp(3.4rem,7.5vw,6.75rem)]']}>
-    <a href={articleUrl(article)} class="card-link">{title}</a>
+  <i class="mesh" aria-hidden="true"></i>
+  <div class="relative"><Meta article={article} /></div>
+  <Heading class:list={['display relative mt-4', featured ? 'display-xl max-w-[10ch]' : 'display-md max-w-[16ch]', featured && cover && 'lg:text-[clamp(3.4rem,7.5vw,6.75rem)]']}>
+    <a href={articleUrl(article)} class="card-link" aria-label={featured ? title : undefined}>{featured ? title.split(/\s+/).map((word, i) => <Fragment><span class="rise inline-block" style={`--i:${i}`}>{word}</span>{' '}</Fragment>) : title}</a>
   </Heading>
-  <p class:list={['mt-5 max-w-[34rem] leading-snug font-medium', featured ? 'text-lg sm:text-xl' : 'text-lg']}>{description}</p>
+  <p class:list={['relative mt-5 max-w-[34rem] leading-snug font-medium', featured ? 'text-lg sm:text-xl' : 'text-lg']}>{description}</p>
 
   {cover && (
     <div class:list={[
+      featured && 'float',
       'relative mt-8 -mb-4 flex flex-1 items-end justify-center',
       featured && 'lg:absolute lg:top-10 lg:right-14 lg:-bottom-10 lg:mt-0 lg:mb-0 lg:w-[36%] lg:items-center',
     ]}>
@@ -39,7 +41,7 @@ const Heading = featured ? 'h1' : heading;
   )}
 
   <div class="relative mt-auto pt-10">
-    <p class="mb-4 text-soft font-medium"><time datetime={isoDay(date)}>{formatDate(date)}</time></p>
+    <p class="mb-4 font-medium"><time datetime={isoDay(date)}>{formatDate(date)}</time></p>
     <div aria-hidden="true" class="pointer-events-none max-w-md"><ArrowButton wide>Read the story</ArrowButton></div>
   </div>
 </article>

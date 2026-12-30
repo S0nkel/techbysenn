@@ -1,6 +1,7 @@
 ---
 import { SITE } from '../site';
 import ArrowButton from './ArrowButton.astro';
+import Buddy from './Buddy.astro';
 interface Props { heading?: 'h1' | 'h2'; href?: string; title?: string; text?: string }
 const {
   heading: Heading = 'h2',
@@ -9,11 +10,13 @@ const {
   text = 'I post photo slideshows about iPhone, iOS and other Apple news on TikTok.',
 } = Astro.props;
 ---
-<section data-accent="mint" class="surface flex min-h-80 flex-col justify-between gap-10 p-6 sm:p-10">
-  <div>
+<section data-accent="mint" class="surface glow grow relative flex flex-col gap-8 p-6 pb-0 sm:p-10 sm:pb-0 md:flex-row md:items-end md:justify-between lg:px-14">
+  <i class="mesh" aria-hidden="true"></i>
+  <div class="relative md:pb-10">
     <p class="font-semibold">{SITE.handle}</p>
     <Heading class="display display-lg mt-4 max-w-[12ch]">{title}</Heading>
     <p class="mt-5 max-w-[30rem] text-lg leading-snug font-medium">{text}</p>
+    <div class="mt-8 max-w-md"><ArrowButton href={href} external wide>Open TikTok</ArrowButton></div>
   </div>
-  <div class="max-w-md"><ArrowButton href={href} external wide>Open TikTok</ArrowButton></div>
+  <Buddy pose="phone" class="relative mx-auto w-60 md:mx-0 md:w-72 lg:w-96" />
 </section>

@@ -1,18 +1,19 @@
 ---
 import type { AppleEvent } from '../lib/events';
-interface Props { event: AppleEvent; heading?: 'h2' | 'h3'; class?: string }
-const { event, heading: Heading = 'h2', class: extra } = Astro.props;
+import type { Accent } from '../site';
+interface Props { event: AppleEvent; heading?: 'h2' | 'h3'; class?: string; accent?: Accent }
+const { event, heading: Heading = 'h2', class: extra, accent = 'yellow' } = Astro.props;
 ---
-<article data-until={event.until} class:list={['flex flex-col rounded-card bg-surface p-6 sm:p-8', extra]}>
-  <p class="flex flex-wrap items-center gap-3 font-semibold">
+<article data-accent={accent} data-until={event.until} class:list={['surface glow relative flex flex-col p-6 sm:p-8', extra]}>
+  <p class="relative flex flex-wrap items-center gap-3 font-semibold">
     {event.when}
     <span class:list={['rounded-full px-3 py-1 text-sm', event.status === 'confirmed' ? 'bg-ink text-page' : 'bg-raised text-ink']}>
       {event.status === 'confirmed' ? 'Confirmed' : 'Expected'}
     </span>
   </p>
-  <Heading class="display display-md mt-4">{event.title}</Heading>
-  {event.note && <p class="mt-4 max-w-[36rem] text-lg leading-snug">{event.note}</p>}
-  <p class="mt-auto pt-6 text-soft">Source: <a href={event.source.url} rel="noopener" class="font-semibold underline underline-offset-4">{event.source.name}</a></p>
+  <Heading class="display relative display-md mt-4">{event.title}</Heading>
+  {event.note && <p class="relative mt-4 max-w-[36rem] text-lg leading-snug">{event.note}</p>}
+  <p class="relative z-1 mt-auto pt-6">Source: <a href={event.source.url} rel="noopener" class="font-semibold underline underline-offset-4">{event.source.name}</a></p>
 </article>
 
 <script>

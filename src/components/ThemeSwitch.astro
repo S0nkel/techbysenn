@@ -27,7 +27,7 @@
   const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : device.matches);
   const show = () => button.setAttribute('aria-pressed', String(isDark()));
 
-  button.addEventListener('click', () => {
+  const change = () => {
     const dark = !isDark();
     // Back to the device setting? Then forget the choice and follow the device again.
     if (dark === device.matches) delete root.dataset.theme;
@@ -39,6 +39,14 @@
       // Storage can be blocked. The switch still works for this page.
     }
     show();
+  };
+  button.addEventListener('click', () => {
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
+    const box = button.getBoundingClientRect();
+    root.style.setProperty('--sx', `${box.left + box.width / 2}px`);
+    root.style.setProperty('--sy', `${box.top + box.height / 2}px`);
+    root.classList.add('switching');
+    document.startViewTransition(change).finished.finally(() => root.classList.remove('switching'));
   });
   device.addEventListener('change', show);
   show();

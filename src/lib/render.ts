@@ -163,15 +163,16 @@ export async function renderArticle(article: Article, { picture, email, url, for
 
   return `
 <a href="${escape(to('/'))}" data-pagefind-ignore class="mb-2 inline-flex min-h-11 items-center gap-2 font-semibold text-soft hover:text-ink">${icon(LEFT, 18)}All stories</a>
-<header data-accent="${accent}" class="surface relative flex flex-col p-6 sm:p-10 lg:min-h-[23rem] ${cover ? 'lg:pr-[40%]' : ''}">
-  <p class="font-semibold">${data.type} · ${escape(data.category)}${data.draft ? '<span class="ml-2 rounded-full bg-ink px-3 py-1 text-sm text-page">Draft</span>' : ''}</p>
-  <h1 class="display mt-3 max-w-[14ch] ${size}">${escape(data.title)}</h1>
-  <p class="mt-4 max-w-[36rem] text-lg leading-snug font-medium sm:text-xl">${escape(data.description)}</p>
-  ${cover ? `<div class="mt-6 flex items-center justify-center lg:absolute lg:inset-y-10 lg:right-10 lg:mt-0 lg:w-[30%]">${await picture(cover, {
+<header data-accent="${accent}" data-pagefind-meta="accent[data-accent]" class="surface glow relative flex flex-col p-6 sm:p-10 lg:min-h-[23rem] ${cover ? 'lg:pr-[40%]' : ''}">
+  <i class="mesh" aria-hidden="true"></i>
+  <p class="relative font-semibold">${data.type} · ${escape(data.category)}${data.draft ? '<span class="ml-2 rounded-full bg-ink px-3 py-1 text-sm text-page">Draft</span>' : ''}</p>
+  <h1 class="display relative mt-3 max-w-[14ch] ${size}">${escape(data.title)}</h1>
+  <p class="relative mt-4 max-w-[36rem] text-lg leading-snug font-medium sm:text-xl">${escape(data.description)}</p>
+  ${cover ? `<div class="float relative mt-6 flex items-center justify-center lg:absolute lg:inset-y-10 lg:right-10 lg:mt-0 lg:w-[30%]">${await picture(cover, {
     widths: [320, 480, 640, 960, 1280], max: 1600, sizes: '(min-width: 64rem) 32rem, 80vw', eager: true,
     class: `mx-auto h-auto w-auto max-w-full max-h-44 sm:max-h-64 lg:max-h-full ${look}`,
   })}</div>` : ''}
-  <p class="mt-auto pt-6 font-medium text-soft" data-pagefind-ignore>
+  <p class="relative mt-auto pt-6 font-medium" data-pagefind-ignore>
     <time datetime="${isoDay(data.date)}">${formatDate(data.date)}</time> · ${readingMinutes(article)} min read
     ${updated ? `<span class="block">Updated <time datetime="${isoDay(updated)}">${formatDate(updated)}</time></span>` : ''}
   </p>

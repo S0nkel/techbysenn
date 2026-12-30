@@ -1,4 +1,5 @@
 ---
+import PageHero from '../components/PageHero.astro';
 import SearchForm from '../components/SearchForm.astro';
 import StoryList from '../components/StoryList.astro';
 import Base from '../layouts/Base.astro';
@@ -7,10 +8,8 @@ import { getArticles } from '../lib/articles';
 const latest = getArticles().slice(0, 5);
 ---
 <Base title="Search" description={`Search all stories on ${SITE.name}.`} noindex>
-  <div class="wrap pt-6">
-    <h1 class="display display-xl">Search</h1>
-    <p class="mt-5 mb-8 text-xl font-medium">Look for a device, an iOS version or any other word from a story.</p>
-    <SearchForm />
+  <div class="wrap">
+    <PageHero title="Search" text="Look for a device, an iOS version or any other word from a story." accent="yellow" pose="search"><SearchForm /></PageHero>
     <noscript><p class="mt-6 text-lg font-medium">Search needs JavaScript. You can still browse the stories from the menu.</p></noscript>
     <p id="status" role="status" class="mt-8 text-lg font-semibold empty:hidden"></p>
     <ul id="results" class="mt-4 grid max-w-3xl gap-3 empty:hidden"></ul>
@@ -24,63 +23,15 @@ const latest = getArticles().slice(0, 5);
 </Base>
 
 <script>
-  type Page = { url: string; excerpt: string; meta: { title: string } };
-  type Pagefind = {
-    options(options: { baseUrl: string }): Promise<void>;
-    debouncedSearch(words: string): Promise<{ results: { data(): Promise<Page> }[] } | null>;
-  };
-  const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+  import { liveSearch } from '../lib/search';
   const input = document.querySelector<HTMLInputElement>('#q')!;
-  const status = document.querySelector<HTMLElement>('#status')!;
-  const list = document.querySelector<HTMLElement>('#results')!;
-  const latest = document.querySelector<HTMLElement>('#latest');
-
-  let engine: Promise<Pagefind> | undefined;
-  const load = () =>
-    (engine ??= import(/* @vite-ignore */ `${base}pagefind/pagefind.js`).then(async (module: Pagefind) => {
-      await module.options({ baseUrl: base });
-      return module;
-    }));
-
-  async function search() {
-    const words = input.value.trim();
-    history.replaceState(null, '', words ? `?q=${encodeURIComponent(words)}` : location.pathname);
-    if (latest) latest.hidden = words !== '';
-    if (!words) {
-      status.textContent = '';
-      list.replaceChildren();
-      return;
-    }
-    try {
-      const found = await (await load()).debouncedSearch(words);
-      if (!found) return; // A newer search has started.
-      const pages = await Promise.all(found.results.slice(0, 20).map((result) => result.data()));
-      if (input.value.trim() !== words) return;
-      status.textContent = pages.length
-        ? `${pages.length} ${pages.length === 1 ? 'result' : 'results'} for “${words}”`
-        : `Nothing found for “${words}”. Try a shorter word.`;
-      list.replaceChildren(...pages.map((page) => {
-        const item = document.createElement('li');
-        const link = document.createElement('a');
-        link.href = page.url.replace(/\.html$/, '');
-        link.className = 'block rounded-card bg-surface p-6';
-        const title = document.createElement('strong');
-        title.className = 'block text-2xl leading-tight font-extrabold tracking-[-0.03em]';
-        title.textContent = page.meta.title;
-        const text = document.createElement('span');
-        text.className = 'mt-2 block leading-relaxed';
-        text.innerHTML = page.excerpt; // Made by Pagefind from this site's own text.
-        link.append(title, text);
-        item.append(link);
-        return item;
-      }));
-    } catch {
-      engine = undefined;
-      status.textContent = 'Search is not available right now. Please try again later.';
-    }
-  }
-
-  input.addEventListener('input', search);
+  const search = liveSearch({
+    input,
+    status: document.querySelector('#status')!,
+    list: document.querySelector('#results')!,
+    idle: document.querySelector<HTMLElement>('#latest'),
+    changed: (words) => history.replaceState(null, '', words ? `?q=${encodeURIComponent(words)}` : location.pathname),
+  });
   input.form!.addEventListener('submit', (event) => {
     event.preventDefault();
     search();

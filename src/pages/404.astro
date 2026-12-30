@@ -1,4 +1,5 @@
 ---
+import PageHero from '../components/PageHero.astro';
 import SearchForm from '../components/SearchForm.astro';
 import StoryList from '../components/StoryList.astro';
 import ArrowButton from '../components/ArrowButton.astro';
@@ -8,10 +9,8 @@ import { to } from '../site';
 const latest = getArticles().slice(0, 3);
 ---
 <Base title="Page not found" description="This page does not exist." noindex>
-  <div class="wrap pt-6">
-    <h1 class="display display-xl max-w-[9ch]">This page isn’t here</h1>
-    <p class="mt-7 mb-8 text-xl font-medium">The link may be wrong or the page may have moved. Try a search.</p>
-    <SearchForm />
+  <div class="wrap">
+    <PageHero title="This page isn’t here" text="The link may be wrong or the page may have moved. Try a search." accent="purple" pose="lost"><SearchForm /></PageHero>
     {latest.length > 0 ? (
       <section class="mt-16">
         <h2 class="display display-lg mb-6">Latest stories</h2>

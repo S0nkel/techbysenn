@@ -1,14 +1,17 @@
 ---
 import { getMenu } from '../lib/articles';
-import { SITE, to, type NavItem } from '../site';
+import { CATEGORIES, CATEGORY_ACCENT, SITE, to, type Category, type NavItem } from '../site';
+import SearchBox from './SearchBox.astro';
 import ThemeSwitch from './ThemeSwitch.astro';
 
 interface Props { menu?: NavItem[] }
 const { menu = getMenu() } = Astro.props;
 const here = Astro.url.pathname.replace(/(\.html|\/)$/, '') || '/';
+const color = (label: string) => (label in CATEGORIES ? CATEGORY_ACCENT[label as Category] : 'yellow');
 const current = (href: string) => (here === href ? 'page' : undefined);
 ---
-<header class="wrap relative z-20 flex h-20 items-center gap-2">
+<div id="top" class="sticky top-0 z-20 bg-page">
+<header class="wrap relative flex h-18 items-center gap-2">
   <a href={to("/")} class="mr-auto rounded-lg text-xl font-extrabold tracking-[-0.04em]">{SITE.name}</a>
 
   {menu.length > 0 && (
@@ -16,7 +19,7 @@ const current = (href: string) => (here === href ? 'page' : undefined);
       <ul class="flex items-center">
         {menu.map((item) => (
           <li>
-            <a href={item.href} aria-current={current(item.href)} class="block rounded-full px-3.5 py-2.5 text-[0.95rem] font-semibold hover:bg-surface aria-[current=page]:bg-surface">
+            <a href={item.href} data-accent={color(item.label)} aria-current={current(item.href)} class="block rounded-full px-3.5 py-2.5 text-[0.95rem] font-semibold transition-colors hover:bg-(--accent) aria-[current=page]:bg-(--accent)">
               {item.label}
             </a>
           </li>
@@ -28,7 +31,7 @@ const current = (href: string) => (here === href ? 'page' : undefined);
   <a href={SITE.tiktok} rel="noopener" class="hidden h-11 items-center rounded-full bg-ink px-5 text-[0.95rem] font-semibold text-page sm:inline-flex lg:ml-2">
     Follow on TikTok
   </a>
-  <a href={to('/search')} aria-label="Search" class="grid size-11 place-items-center rounded-full bg-surface">
+  <a href={to('/search')} id="search-open" aria-label="Search" class="grid size-11 place-items-center rounded-full bg-surface">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
   </a>
   <ThemeSwitch />
@@ -42,7 +45,7 @@ const current = (href: string) => (here === href ? 'page' : undefined);
         <ul class="rounded-card bg-surface p-3 shadow-[0_24px_60px_rgb(0_0_0/0.22)]">
           {menu.map((item) => (
             <li>
-              <a href={item.href} aria-current={current(item.href)} class="display block rounded-3xl px-4 py-3 text-[2rem] hover:bg-raised aria-[current=page]:bg-raised">
+              <a href={item.href} data-accent={color(item.label)} aria-current={current(item.href)} class="display block rounded-3xl px-4 py-3 text-[2rem] hover:bg-(--accent) aria-[current=page]:bg-(--accent)">
                 {item.label}
               </a>
             </li>
@@ -55,6 +58,8 @@ const current = (href: string) => (here === href ? 'page' : undefined);
     </details>
   )}
 </header>
+</div>
+<SearchBox />
 
 <script>
   // The menu opens and closes without JavaScript. This adds Escape and clicking away.

@@ -1,0 +1,95 @@
+---
+/**
+ * The TechBySenn buddy: our own little character. Decoration only, so screen readers skip it.
+ * It is not Apple's "Lil Finder Guy" and should not start to look like it: no blue and white halves.
+ */
+interface Props { pose: 'wave' | 'mail' | 'search' | 'lost' | 'calendar' | 'phone' | 'lock' | 'peek'; class?: string }
+const { pose, class: extra } = Astro.props;
+const holds = ['calendar', 'phone', 'lock'].includes(pose);
+---
+<svg class:list={['buddy', `is-${pose}`, extra]} viewBox={pose === 'peek' ? '66 6 168 146' : '0 0 300 280'} aria-hidden="true" focusable="false">
+  {pose !== 'peek' && <ellipse class="ground" cx="150" cy="262" rx="62" ry="9" />}
+  <g class="whole">
+    {pose !== 'peek' && (
+      <>
+        <g class="dark"><rect x="112" y="218" width="31" height="42" rx="14" /><rect x="157" y="218" width="31" height="42" rx="14" /></g>
+        {!holds && pose !== 'lost' && pose !== 'mail' && <path class="arm" d="M114 186Q88 204 92 224" />}
+        <rect class="skin" x="103" y="154" width="94" height="88" rx="40" />
+        <ellipse class="belly" cx="150" cy="208" rx="29" ry="26" />
+      </>
+    )}
+    <g class="head">
+      <g class="antenna"><path d="M150 58q-3-19 11-29" /><circle cx="164" cy="22" r="9" /></g>
+      <rect class="skin" x="78" y="52" width="144" height="118" rx="57" />
+      <path class="shine" d="M98 92q7-20 27-27" />
+      <circle class="cheek" cx="97" cy="140" r="9" /><circle class="cheek" cx="203" cy="140" r="9" />
+      <circle class="lens" cx="122" cy="112" r="24" /><circle class="lens" cx="178" cy="112" r="24" />
+      <g class="look"><g class="eyes"><circle cx="122" cy="112" r="8.5" /><circle cx="178" cy="112" r="8.5" /><circle class="glint" cx="125" cy="109" r="2.6" /><circle class="glint" cx="181" cy="109" r="2.6" /></g></g>
+      <path class="frame" d="M146 109q4-5 8 0M98 108l-18-5M202 108l18-5" />
+      <path class="mouth" d={pose === 'lost' ? 'M136 151q5-7 10 0t10 0 10 0' : 'M139 147q11 11 22 0'} />
+    </g>
+    {pose === 'peek' && <g class="dark"><rect x="84" y="136" width="34" height="26" rx="13" /><rect class="hello" x="182" y="136" width="34" height="26" rx="13" /></g>}
+    {pose === 'wave' && <g class="waving"><path class="arm" d="M188 186Q222 178 232 142" /></g>}
+    {pose === 'lost' && <><path class="arm" d="M113 188Q84 196 72 172" /><path class="arm" d="M187 188Q216 196 228 172" /></>}
+    {pose === 'mail' && (
+      <>
+        <path class="arm" d="M113 188Q88 204 74 184" />
+        <g transform="rotate(-9 66 168)"><rect class="case" x="49" y="140" width="34" height="54" rx="8" /><rect class="screen" x="53" y="145" width="26" height="42" rx="4" /></g>
+        <g class="throwing"><path class="arm" d="M188 188Q222 186 236 158" /></g>
+      </>
+    )}
+    {pose === 'search' && (
+      <g class="looking"><path class="arm" d="M188 188Q216 192 228 172" /><path class="handle" d="M229 176l8-22" /><circle class="glass" cx="246" cy="128" r="26" /><path class="shine" d="M232 122q3-9 12-11" /></g>
+    )}
+    {pose === 'calendar' && (
+      <g class="holding"><rect class="paper" x="106" y="184" width="88" height="66" rx="11" /><path class="top" d="M106 203v-8a11 11 0 0 1 11-11h66a11 11 0 0 1 11 11v8z" /><g class="days"><circle cx="126" cy="217" r="4.5" /><circle cx="142" cy="217" r="4.5" /><circle cx="158" cy="217" r="4.5" /><circle cx="174" cy="217" r="4.5" /><circle cx="126" cy="235" r="4.5" /><circle cx="142" cy="235" r="4.5" /><circle class="today" cx="158" cy="235" r="7" /></g></g>
+    )}
+    {pose === 'phone' && (
+      <g class="holding"><rect class="case" x="126" y="178" width="48" height="76" rx="11" /><g class="swipe"><rect class="s1" x="131" y="184" width="38" height="64" rx="6" /><rect class="s2" x="131" y="184" width="38" height="64" rx="6" /><rect class="s3" x="131" y="184" width="38" height="64" rx="6" /></g></g>
+    )}
+    {pose === 'lock' && (
+      <g class="holding"><path class="shackle" d="M134 200v-12a16 16 0 0 1 32 0v12" /><rect class="top" x="120" y="198" width="60" height="48" rx="13" /><path class="keyhole" d="M150 217v12" /></g>
+    )}
+    {holds && <><path class="arm" d="M112 188Q90 206 116 220" /><path class="arm" d="M188 188Q210 206 184 220" /></>}
+  </g>
+  {pose === 'mail' && (
+    <>
+      <g class="bubble"><path d="M22 58h50a15 15 0 0 1 15 15v18a15 15 0 0 1-15 15H62l-4 14-13-14H22A15 15 0 0 1 7 91V73a15 15 0 0 1 15-15Z" /><circle cx="31" cy="82" r="4.6" /><circle cx="47" cy="82" r="4.6" /><circle cx="63" cy="82" r="4.6" /></g>
+      <g class="plane"><path d="M-17 2 17-13 5 15-3 6Z" /><path class="fold" d="M-3 6 17-13" /></g>
+    </>
+  )}
+  {pose === 'lost' && <g class="marks"><path d="M42 74q1-15 15-14 14 2 12 14-2 8-11 11v7M58 104v.1" /><path d="M236 64q1-13 13-12 12 2 10 12-2 7-9 9v6M250 90v.1" /></g>}
+  {pose === 'phone' && <g class="hearts">{[238, 262, 222].map((x, i) => <path style={`--i:${i};--x:${x}px`} d="M0 5C-14-5-8-15 0-8 8-15 14-5 0 5Z" />)}</g>}
+</svg>
+
+<script>
+  // The eyes follow the mouse, and a click makes the buddy jump.
+  const buddies = [...document.querySelectorAll<SVGSVGElement>('.buddy')];
+  if (buddies.length) {
+    if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+      let waiting = false;
+      addEventListener('pointermove', ({ clientX, clientY }) => {
+        if (waiting) return;
+        waiting = true;
+        requestAnimationFrame(() => {
+          waiting = false;
+          for (const buddy of buddies) {
+            const box = buddy.getBoundingClientRect();
+            if (box.bottom < 0 || box.top > innerHeight) continue;
+            const x = clientX - box.left - box.width / 2;
+            const y = clientY - box.top - box.height * 0.4;
+            const far = Math.hypot(x, y) || 1;
+            const reach = Math.min(9, far / 18);
+            buddy.style.setProperty('--look', `${((x / far) * reach).toFixed(1)}px, ${((y / far) * reach).toFixed(1)}px`);
+          }
+        });
+      }, { passive: true });
+    }
+    for (const buddy of buddies)
+      buddy.addEventListener('click', () => {
+        buddy.classList.remove('jump');
+        void buddy.getBoundingClientRect();
+        buddy.classList.add('jump');
+      });
+  }
+</script>

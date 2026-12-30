@@ -12,6 +12,11 @@ export const CATEGORIES = {
   Apple: 'apple',
 } as const;
 
+/** The color of a category in the menu and on its own page. */
+export const CATEGORY_ACCENT: Record<Category, Accent> = {
+  iPhone: 'coral', iOS: 'blue', iPad: 'purple', Mac: 'mint', Watch: 'yellow', 'Audio & TV': 'purple', Apple: 'coral',
+};
+
 /** Light and dark versions for the pages are in src/styles/global.css. */
 export const ACCENTS = ['coral', 'blue', 'mint', 'purple', 'yellow'] as const;
 /** Used for the share images. Keep in step with global.css. */

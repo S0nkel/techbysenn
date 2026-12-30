@@ -1,21 +1,19 @@
 ---
+import type { ComponentProps } from 'astro/types';
 import Blocks from '../components/Blocks.astro';
+import PageHero from '../components/PageHero.astro';
 import { getPage } from '../lib/pages';
 import Base from './Base.astro';
 
-/** A page with only text. Something extra, like a button, goes below the first paragraph. */
-interface Props { page: Parameters<typeof getPage>[0]; title: string }
-const { page, title } = Astro.props;
+/** A page with only text. Something extra, like a button, goes in the colored top. */
+interface Props { page: Parameters<typeof getPage>[0]; title: string; accent: ComponentProps<typeof PageHero>['accent']; pose: ComponentProps<typeof PageHero>['pose'] }
+const { page, title, accent, pose } = Astro.props;
 const { heading, description, body } = getPage(page);
 const extra = Astro.slots.has('default');
 ---
 <Base title={title} description={description}>
-  <div class="wrap pt-6">
-    <h1 class="display display-xl max-w-[12ch]">{heading}</h1>
-    <div class="prose mt-12">
-      <Blocks blocks={extra ? body.slice(0, 1) : body} />
-      {extra && <p class="not-prose"><slot /></p>}
-      {extra && <Blocks blocks={body.slice(1)} />}
-    </div>
+  <div class="wrap">
+    <PageHero title={heading} accent={accent} pose={pose}>{extra && <slot />}</PageHero>
+    <div class="prose mx-auto mt-12 max-w-[48rem]! lg:mt-16"><Blocks blocks={body} accent={accent} /></div>
   </div>
 </Base>

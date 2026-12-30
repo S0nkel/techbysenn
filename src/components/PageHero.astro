@@ -1,0 +1,17 @@
+---
+import type { ComponentProps } from 'astro/types';
+import type { Accent } from '../site';
+import Buddy from './Buddy.astro';
+/** The colored top of a page, with the buddy doing something that fits. */
+interface Props { title: string; text?: string; accent: Accent; pose: ComponentProps<typeof Buddy>['pose'] }
+const { title, text, accent, pose } = Astro.props;
+---
+<header data-accent={accent} class="surface glow relative flex flex-col gap-6 p-6 pb-0 sm:p-10 sm:pb-0 md:min-h-[24rem] md:flex-row md:items-end md:justify-between lg:px-14">
+  <i class="mesh" aria-hidden="true"></i>
+  <div class="relative min-w-0 flex-1 md:self-center md:pb-10">
+    <h1 class="display display-lg rise max-w-[12ch] lg:text-[5.75rem]">{title}</h1>
+    {text && <p class="rise mt-5 max-w-[34rem] text-lg leading-snug font-medium sm:text-xl" style="--i:1">{text}</p>}
+    {Astro.slots.has('default') && <div class="rise mt-7" style="--i:2"><slot /></div>}
+  </div>
+  <Buddy pose={pose} class="pop relative mx-auto w-60 md:mx-0 md:w-72 lg:w-96" />
+</header>

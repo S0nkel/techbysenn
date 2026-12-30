@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 @import './gallery.css';
+@import './motion.css';
+@import './buddy.css';
 
 /* Inter, self-hosted. Only the Latin files are loaded. */
 @font-face {

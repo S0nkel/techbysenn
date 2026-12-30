@@ -1,7 +1,8 @@
 ---
+import PageHero from '../components/PageHero.astro';
 import Stories from '../components/Stories.astro';
 import Base from '../layouts/Base.astro';
-import { SITE } from '../site';
+import { CATEGORY_ACCENT, SITE } from '../site';
 import { getArticles, getUsedCategories } from '../lib/articles';
 
 export async function getStaticPaths() {
@@ -14,8 +15,8 @@ export async function getStaticPaths() {
 const { name, articles } = Astro.props;
 ---
 <Base title={name} description={`All ${name} stories on ${SITE.name}, newest first.`}>
-  <div class="wrap pt-6">
-    <h1 class="display display-xl mb-12">{name}</h1>
+  <div class="wrap">
+    <div class="mb-14"><PageHero title={name} accent={CATEGORY_ACCENT[name]} pose="wave" /></div>
     <Stories articles={articles} heading={articles.length === 1 ? '1 story' : `${articles.length} stories`} />
   </div>
 </Base>

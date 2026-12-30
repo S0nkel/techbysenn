@@ -92,11 +92,13 @@ try {
     const color = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     const before = await color();
     await page.click('#theme-switch');
+    await page.waitForTimeout(800);
     const after = await color();
     if (before === after) problems.push(`${where}: dark mode switch does nothing`);
     await page.reload();
     if ((await color()) !== after) problems.push(`${where}: dark mode choice is forgotten`);
     await page.click('#theme-switch');
+    await page.waitForTimeout(800);
     if ((await color()) !== before) problems.push(`${where}: dark mode switch does not go back`);
     if (await page.evaluate(() => localStorage.length)) problems.push(`${where}: choice is kept although it equals the device setting`);
     }
@@ -148,6 +150,17 @@ try {
     await page.waitForSelector('#results li').catch(() => problems.push('search finds nothing'));
     const link = await page.locator('#results a').first().getAttribute('href').catch(() => null);
     if (link && !(await page.goto(new URL(link, base).href)).ok()) problems.push(`search result is a dead link: ${link}`);
+    // The search window: opens with the keyboard, searches while typing, and Escape closes it.
+    await page.goto(base);
+    await page.keyboard.press('/');
+    await page.locator('#live-q').pressSequentially('app');
+    await page.waitForSelector('#search-box .results a').catch(() => problems.push('search window finds nothing while typing'));
+    await page.keyboard.press('ArrowDown');
+    if (!(await page.evaluate(() => document.activeElement.matches('.results a')))) problems.push('search window: arrow keys do not work');
+    await page.evaluate(axe);
+    for (const v of (await page.evaluate(() => window.axe.run('#search-box'))).violations) problems.push(`search window: ${v.id}`);
+    await page.keyboard.press('Escape');
+    if (await page.locator('#search-box').isVisible()) problems.push('search window: Escape does not close it');
     await page.goto(`${base}/search?q=zzzzqqq`);
     await page.getByText('Nothing found').waitFor().catch(() => problems.push('search has no message for zero results'));
 
