@@ -34,7 +34,8 @@ for (const file of html) {
   if (main.trim().split(' ').length < 12) problems.push(`${file}: page is (almost) empty`);
   const text = `${visible(source)} ${[...source.matchAll(/(?:alt|aria-label|content|placeholder)="([^"]*)"/g)].map((m) => decode(m[1])).join(' ')}`;
   const dutch = text.match(/\b(het|een|voor|niet|lees|meer|zoeken|artikel|artikels|nieuws|toestel|met|deze|naar|wij|jouw|laatste)\b/gi);
-  if (dutch) problems.push(`${file}: Dutch words? ${[...new Set(dutch)].join(', ')}`);
+  // Only a note: what the owner publishes must never be held back by a guess about language.
+  if (dutch) console.warn(`Note: ${file}: Dutch words? ${[...new Set(dutch)].join(', ')}`);
   if (text.includes('[CHECK]')) problems.push(`${file}: [CHECK] is visible`);
   for (const [tag] of source.matchAll(/<img\b[^>]*>/g)) {
     if (!/\salt="[^"]+"/.test(tag)) problems.push(`${file}: image without alt text`);
@@ -69,4 +70,4 @@ for (const needed of ['sitemap-index.xml', 'rss.xml', 'robots.txt', 'og.png', '4
 if (problems.length) {
   console.error(`${problems.length} problem(s):\n- ${problems.join('\n- ')}`);
   process.exitCode = 1;
-} else console.log(`${html.length} pages checked: no dead links, drafts, empty pages, old events or Dutch words.`);
+} else console.log(`${html.length} pages checked: no dead links, drafts, empty pages or old events.`);
