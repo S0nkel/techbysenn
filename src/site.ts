@@ -12,6 +12,8 @@ export const SITE = {
   tiktok: settings.tiktokUrl,
   handle: settings.tiktokUrl.match(/@[\w.]+/)?.[0] ?? 'TikTok',
   email: settings.email,
+  /** Public by design: it only allows sending a message to the owner. */
+  formKey: settings.formKey,
   disclaimer: `${settings.siteName} is an independent site and is not affiliated with Apple Inc.`,
 };
 

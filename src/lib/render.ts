@@ -120,14 +120,40 @@ export async function renderBlocks(blocks: Block[], accent: Accent, picture: Pic
   return (await Promise.all(html)).join('\n');
 }
 
-export type ArticleOptions = { picture: PictureMaker; email: string; url: string };
+export type ArticleOptions = { picture: PictureMaker; email: string; url: string; formKey?: string };
+
+/** A small form that is sent to the owner by Web3Forms. Without a key in the panel it is a link to email. */
+function typoForm({ data }: Article, { email, url, formKey }: Omit<ArticleOptions, 'picture'>) {
+  const subject = `Typo in "${data.title}"`;
+  const look = 'inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-soft hover:text-ink';
+  const label = `${icon('M4 20h4L19 9l-4-4L4 16zM13 7l4 4', 18)}Report a typo`;
+  if (!formKey) {
+    const mail = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`${url}\n\nWhat is wrong:\n\nWhat it should be:\n`)}`;
+    return `<p class="mt-6"><a href="${escape(mail)}" class="${look}">${label}</a></p>`;
+  }
+  const hidden = (name: string, value: string) => `<input type="hidden" name="${name}" value="${escape(value)}">`;
+  const field = 'mt-2 block w-full rounded-2xl border border-line bg-page px-4 py-3 text-base font-normal text-ink';
+  return `<details id="typo" class="mt-6">
+    <summary class="${look} list-none [&::-webkit-details-marker]:hidden">${label}</summary>
+    <form action="https://api.web3forms.com/submit" method="post" data-email="${escape(email)}" class="mt-3 grid gap-5 rounded-card bg-surface p-6 sm:p-8">
+      ${hidden('access_key', formKey)}${hidden('subject', subject)}${hidden('from_name', 'TechBySenn website')}${hidden('page', url)}
+      <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="font-semibold">What is wrong?<textarea name="wrong" required maxlength="1000" rows="3" class="${field}"></textarea></label>
+      <label class="font-semibold">What should it be? <span class="font-normal text-soft">(optional)</span><textarea name="better" maxlength="1000" rows="2" class="${field}"></textarea></label>
+      <div class="flex flex-wrap items-center gap-4">
+        <button type="submit" class="h-12 cursor-pointer rounded-full bg-ink px-6 font-semibold text-page disabled:opacity-60">Send</button>
+        <p role="status" class="font-medium"></p>
+      </div>
+      <p class="text-[0.95rem] text-soft">No name or email needed. Your message is delivered by Web3Forms. <a href="${escape(to('/privacy'))}" class="underline underline-offset-4">Privacy</a></p>
+    </form>
+  </details>`;
+}
 
 /** The whole article: from the title down to "Report a typo". */
-export async function renderArticle(article: Article, { picture, email, url }: ArticleOptions): Promise<string> {
+export async function renderArticle(article: Article, { picture, email, url, formKey }: ArticleOptions): Promise<string> {
   const { data } = article;
   const { accent, cover } = data;
   const updated = data.updated && isoDay(data.updated) !== isoDay(data.date) ? data.updated : undefined;
-  const typo = `mailto:${email}?subject=${encodeURIComponent(`Typo in "${data.title}"`)}&body=${encodeURIComponent(`${url}\n\nWhat is wrong:\n\nWhat it should be:\n`)}`;
   const heading = (text: string) => `<h2 class="text-xl font-extrabold tracking-[-0.03em]">${text}</h2>`;
 
   // Title, text and picture together in one colored frame. Smaller than the banner on the
@@ -164,7 +190,7 @@ ${data.tags.length ? `<ul class="mt-10 flex flex-wrap gap-2" aria-label="Tags">$
     <button type="button" id="share" data-title="${escape(data.title)}" class="needs-script inline-flex h-14 cursor-pointer items-center gap-3 rounded-full bg-ink px-6 font-semibold text-page">${icon('M12 15V3.5M7.5 7.5 12 3l4.5 4.5M5 12v7.5h14V12', 19)}<span role="status">Share</span></button>
     ${data.tiktokUrl ? arrowButton(data.tiktokUrl, 'See it on TikTok') : ''}
   </div>
-  <p class="mt-6"><a href="${escape(typo)}" class="inline-flex min-h-11 items-center gap-2 font-semibold text-soft hover:text-ink">${icon('M4 20h4L19 9l-4-4L4 16zM13 7l4 4', 18)}Report a typo</a></p>
+  ${typoForm(article, { email, url, formKey })}
 </div>
 </div>`;
 }

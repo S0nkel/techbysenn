@@ -16,7 +16,7 @@ export type Content = {
   events: RawEvent[];
   pages: RawPage[];
   home: { featured?: string; picks?: string[]; notice?: { text?: string; url?: string; endDate?: string } } | null;
-  settings: { siteName: string; description: string; tiktokUrl: string; email: string } | null;
+  settings: { siteName: string; description: string; tiktokUrl: string; email: string; formKey?: string } | null;
 };
 
 const image = `alt, credit, caption, "url": asset->url, "width": asset->metadata.dimensions.width,
@@ -35,7 +35,7 @@ export const QUERY = `{
   "events": *[_type == "event"]{name, startDate, endDate, dateText, status, note, sourceName, sourceUrl},
   "pages": *[_type == "page"]{_id, heading, description, body},
   "home": *[_type == "homepage"][0]{"featured": featured._ref, "picks": picks[]._ref, notice},
-  "settings": *[_type == "settings"][0]{siteName, description, tiktokUrl, email}
+  "settings": *[_type == "settings"][0]{siteName, description, tiktokUrl, email, formKey}
 }`;
 
 /** GROQ gives null for an empty field. The rest of the site expects undefined. */

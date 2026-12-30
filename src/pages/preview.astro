@@ -4,7 +4,7 @@ import { SITE } from '../site';
 ---
 <Base title="Preview" noindex>
   <div class="wrap max-w-[54rem]!">
-    <article id="preview" data-email={SITE.email}>
+    <article id="preview" data-email={SITE.email} data-form-key={SITE.formKey}>
       <h1 class="display display-lg mt-6">Preview</h1>
       <p class="mt-5 text-xl font-medium">This page is only used by the owner of this site, to look at a story before it goes online. There is nothing to see here.</p>
     </article>
@@ -29,7 +29,7 @@ import { SITE } from '../site';
       if (event.source !== window.parent || !PANELS.includes(event.origin) || event.data?.type !== 'techbysenn:draft') return;
       try {
         const article = toArticle(clean(event.data.article), 'preview', true);
-        box.innerHTML = await renderArticle(article, { picture, email: box.dataset.email!, url: location.href });
+        box.innerHTML = await renderArticle(article, { picture, email: box.dataset.email!, url: location.href, formKey: box.dataset.formKey });
         setupGalleries(box);
         setupShare();
       } catch (error) {
@@ -42,5 +42,6 @@ import { SITE } from '../site';
     document.addEventListener('click', (event) => {
       if ((event.target as Element).closest('a')) event.preventDefault();
     }, true);
+    document.addEventListener('submit', (event) => event.preventDefault());
   }
 </script>

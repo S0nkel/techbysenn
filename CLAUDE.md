@@ -41,6 +41,8 @@ them while it is built, so visitors never contact Sanity.
 - `src/site.ts`: name and links (from the panel), categories. Use `to('/path')` for
   every internal link, because the site can live in a subfolder such as `/techbysenn`
 - `src/styles/global.css`: colors (light and dark), type, cards
+- `src/lib/typo.ts`: sends the "Report a typo" form to Web3Forms. Only shown when the panel has a
+  key (Instellingen, `formKey`, public by design); otherwise the button opens an email
 - `src/styles/gallery.css` and `src/lib/gallery.ts`: the slide gallery, the signature part of the site
 - `src/content/news/` and `src/data/events.json`: the old files, no longer used. They
   stay until the owner says they can go

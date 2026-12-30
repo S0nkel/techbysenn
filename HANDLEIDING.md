@@ -38,6 +38,10 @@ Open het artikel en klik onderaan op de drie puntjes (**…**) naast de publicee
 - **Offline halen:** het verdwijnt van je site en blijft bewaard als concept.
 - **Verwijderen:** het is weg, ook uit je paneel. Kies bij twijfel altijd Offline halen.
 
+## Berichten over tikfouten
+
+Bezoekers sturen je die met **Report a typo** onder een artikel. Je krijgt ze per mail, via de gratis dienst Web3Forms. De sleutel daarvan staat bij **Instellingen**. Maak je dat veld leeg, dan opent de knop weer een gewone mail.
+
 ## Reservekopie
 
 De eerste keer: installeer [Node.js](https://nodejs.org) en download de code op https://github.com/S0nkel/techbysenn met **Code > Download ZIP**. Pak die uit. Open Terminal, typ `cd ` (met een spatie), sleep de map in het venster en druk op Enter. Daarna, telkens als je een kopie wilt:

@@ -185,6 +185,13 @@ export const settings = defineType({
       type: 'string',
       validation: (rule) => [rule.required().error('Vul een e-mailadres in.'), rule.email().error('Dit is geen geldig e-mailadres.')],
     }),
+    defineField({
+      name: 'formKey',
+      title: 'Sleutel van het formulier "Report a typo"',
+      description: 'Je krijgt deze Access Key gratis per mail van web3forms.com. Deze mag openbaar zijn. Laat je dit leeg, dan opent de knop een mail.',
+      type: 'string',
+      validation: (rule) => rule.regex(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i).error('Dit is geen Access Key van Web3Forms. Plak de hele code uit de mail, zonder spaties.'),
+    }),
   ],
   preview: {prepare: () => ({title: 'Instellingen'})},
 })
