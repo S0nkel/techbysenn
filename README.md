@@ -1,5 +1,7 @@
 # TechBySenn
 
+**Artikels schrijven, inplannen, reservekopie, problemen: zie [HANDLEIDING.md](HANDLEIDING.md).**
+
 De website bij [@techbysenn](https://www.tiktok.com/@techbysenn).
 
 ## De site op je eigen computer bekijken
@@ -30,7 +32,7 @@ npm run preview
 
 ## Artikels en teksten aanpassen
 
-Dat doe je in je beheerpaneel: https://techbysenn.sanity.studio. Als je daar iets publiceert of offline haalt, seint Sanity GitHub en wordt de website opnieuw gebouwd. Daarnaast gebeurt dat elk uur, voor ingeplande artikels. Zelf starten kan op GitHub: **Actions > Publish website > Run workflow**.
+Dat doe je in je beheerpaneel: https://techbysenn.sanity.studio. Als je daar iets publiceert of offline haalt, seint Sanity GitHub en wordt de website opnieuw gebouwd. Een ingepland artikel verschijnt kort na het gekozen uur. Zelf starten kan op GitHub: **Actions > Publish website > Run workflow**.
 
 Klopt er iets niet, dan stopt GitHub en blijft de vorige versie staan. Je krijgt dan een melding bij **Issues** op GitHub, en een mail.
 
@@ -42,7 +44,7 @@ Klopt er iets niet, dan stopt GitHub en blijft de vorige versie staan. Je krijgt
 2. Ga op GitHub naar **Settings > Pages** en kies bij **Source** voor **GitHub Actions**.
 3. Ga naar **Actions > Publish website** en klik op **Run workflow**.
 
-De site wordt elk uur opnieuw gebouwd, zodat ingeplande artikels verschijnen en voorbije events verdwijnen. GitHub pauzeert dat na 60 dagen zonder wijzigingen in de code; de workflow zet zichzelf daarom telkens weer aan.
+Een ingepland artikel wordt door `wait.yml` op tijd online gezet. Daarnaast bouwt GitHub de site geregeld opnieuw, zodat voorbije events verdwijnen; dat kan uren schelen. GitHub pauzeert dat na 60 dagen zonder wijzigingen in de code; de workflow zet zichzelf daarom telkens weer aan.
 
 **Eigen domeinnaam:** vul die in bij **Settings > Pages > Custom domain**, volg de stappen van GitHub en start de workflow opnieuw. In de code hoeft niets te veranderen.
 
@@ -50,7 +52,7 @@ De site wordt elk uur opnieuw gebouwd, zodat ingeplande artikels verschijnen en 
 
 Dit werkt ook met een privérepository. Kies je repository, met als opdracht `npm run build` en als map `dist`. Stel de variabele `SITE_URL` in op je adres, bijvoorbeeld `https://jouwdomein.com`. Op Vercel moet je ook `cleanUrls` aanzetten in een bestand `vercel.json`. Het gratis plan van Vercel is alleen voor niet-commercieel gebruik.
 
-Pas dan ook de privacypagina in het paneel aan, want daar staat GitHub als host. De bouw elk uur moet je bij die dienst apart instellen.
+Pas dan ook de privacypagina in het paneel aan, want daar staat GitHub als host. Automatisch bijwerken en inplannen moet je bij die dienst apart instellen.
 
 ## Testen
 

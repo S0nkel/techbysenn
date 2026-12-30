@@ -1,0 +1,35 @@
+name: Wait for a scheduled article
+
+# GitHub's own hourly schedule is often hours late. When an article is due within a day,
+# "Publish website" starts this workflow. It waits and then publishes right on time.
+on:
+  workflow_dispatch:
+    inputs:
+      at:
+        description: Time of the next article (ISO 8601)
+        required: true
+
+permissions:
+  actions: write
+
+# Only the first article that is due matters, so a newer wait replaces the old one.
+concurrency:
+  group: wait
+  cancel-in-progress: true
+
+jobs:
+  wait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Wait and publish
+        env:
+          AT: ${{ inputs.at }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          seconds=$(( $(date -d "$AT" +%s) - $(date +%s) + 15 ))
+          # A job may take 6 hours. Is it longer? Then the next run waits for the rest.
+          if [ "$seconds" -gt 18000 ]; then seconds=18000; fi
+          if [ "$seconds" -gt 0 ]; then sleep "$seconds"; fi
+          gh workflow run publish.yml --ref main

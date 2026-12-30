@@ -33,8 +33,11 @@ them while it is built, so visitors never contact Sanity.
 - `src/lib/render.ts`: the article page as HTML: title, cover, blocks, sources,
   "Report a typo". The site and the preview (`src/pages/preview.astro`) share it, so
   change the look of an article only here. `src/lib/model.ts` prepares the data
-- `.github/workflows/publish.yml`: rebuilds on a push, when Sanity calls it (webhook) and
-  every hour (scheduled articles). Opens a GitHub issue when it fails
+- `.github/workflows/publish.yml`: rebuilds on a push, when Sanity calls it (webhook) and on
+  a schedule that GitHub often skips. Opens a GitHub issue when it fails. When an article is
+  due within a day it starts `wait.yml`, which publishes on time
+- `scripts/`: `npm run backup`, `npm run restore`, and `npm run draft`, which `/new-article` uses
+- `HANDLEIDING.md`: for the owner, in Dutch, at most 2 pages. Keep it true
 - `src/site.ts`: name and links (from the panel), categories. Use `to('/path')` for
   every internal link, because the site can live in a subfolder such as `/techbysenn`
 - `src/styles/global.css`: colors (light and dark), type, cards

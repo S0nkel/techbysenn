@@ -13,7 +13,10 @@
     "test": "npm run check && node tests/browser.mjs",
     "test:drafts": "node --env-file-if-exists=.env tests/browser.mjs --dev",
     "check": "node tests/check-site.mjs",
-    "dev:drafts": "SANITY_DRAFTS=1 node --env-file-if-exists=.env node_modules/astro/bin/astro.mjs dev"
+    "dev:drafts": "SANITY_DRAFTS=1 node --env-file-if-exists=.env node_modules/astro/bin/astro.mjs dev",
+    "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/restore.mjs",
+    "draft": "node scripts/draft.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",

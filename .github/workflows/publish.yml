@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   schedule:
-    # Every hour: scheduled articles appear and past events disappear.
-    - cron: '23 * * * *'
+    # Past events disappear. GitHub often skips these; wait.yml keeps scheduled articles on time.
+    - cron: '13,43 * * * *'
   # Also started by Sanity, as soon as something is published or taken offline.
   workflow_dispatch:
 
@@ -61,6 +61,24 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
 
+  # Is an article due within a day? Then wait.yml publishes it on time.
+  next:
+    needs: [build, deploy]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          at=$(curl -sfG --retry 4 https://r8ceqzox.api.sanity.io/v2026-12-01/data/query/production \
+            --data-urlencode 'perspective=published' \
+            --data-urlencode 'query=*[_type == "article" && dateTime(publishAt) > dateTime(now()) && dateTime(publishAt) < dateTime(now()) + 86400] | order(publishAt asc)[0].publishAt' \
+            | jq -r '.result // empty')
+          if [ -n "$at" ]; then echo "Next article: $at"; gh workflow run wait.yml --ref main -f at="$at"; fi
+
   # Tells the owner when it goes wrong. The website that is online stays as it is.
   report:
     needs: [build, deploy]
@@ -83,7 +101,7 @@ jobs:
           if [ "$OK" = "true" ]; then
             if [ -n "$open" ]; then gh issue close "$open" --comment "Opgelost: de website is weer bijgewerkt."; fi
           elif [ -z "$open" ]; then
-            gh issue create --title "$TITLE" --assignee "$GITHUB_REPOSITORY_OWNER" --body "De vorige versie van de website staat nog gewoon online. Elk uur wordt het vanzelf opnieuw geprobeerd. Blijft deze melding open, vraag dan hulp aan Claude Code. Details: $RUN"
+            gh issue create --title "$TITLE" --assignee "$GITHUB_REPOSITORY_OWNER" --body "De vorige versie van de website staat nog gewoon online. Het wordt later vanzelf opnieuw geprobeerd. Blijft deze melding open, vraag dan hulp aan Claude Code. Details: $RUN"
           fi
       # GitHub pauses a schedule after 60 days without changes in the code. This keeps it on.
       - name: Keep the schedule on
