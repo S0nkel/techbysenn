@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import satori from 'satori';
 import sharp from 'sharp';
 import { ACCENT_HEX, SITE, type Accent } from '../site';
@@ -13,13 +13,13 @@ const box = (style: Record<string, unknown>, children?: unknown) => ({
   props: { style: { display: 'flex', ...style }, children },
 });
 
-/** The article's own cover file, as it was written in the Markdown file. */
+/** The article's cover, small enough for the share image. */
 async function coverOf(article: Article) {
-  if (!article.data.cover || !article.filePath) return undefined;
-  const source = await readFile(resolve(article.filePath), 'utf8');
-  const path = source.match(/^cover:\s*["']?(.+?)["']?\s*$/m)?.[1];
-  if (!path) return undefined;
-  const { data, info } = await sharp(resolve(dirname(article.filePath), path))
+  const { cover } = article.data;
+  if (!cover) return undefined;
+  const response = await fetch(cover.src, { signal: AbortSignal.timeout(30_000) });
+  if (!response.ok) throw new Error(`Could not load the cover of "${article.data.title}" (${response.status}).`);
+  const { data, info } = await sharp(await response.arrayBuffer())
     .resize({ width: 460, height: 502, fit: 'inside' })
     .png()
     .toBuffer({ resolveWithObject: true });

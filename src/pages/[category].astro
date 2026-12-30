@@ -1,18 +1,19 @@
 ---
 import Stories from '../components/Stories.astro';
 import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
 import { getArticles, getUsedCategories } from '../lib/articles';
 
 export async function getStaticPaths() {
-  const articles = await getArticles();
-  return (await getUsedCategories()).map(({ name, slug }) => ({
+  const articles = getArticles();
+  return getUsedCategories().map(({ name, slug }) => ({
     params: { category: slug },
     props: { name, articles: articles.filter((article) => article.data.category === name) },
   }));
 }
 const { name, articles } = Astro.props;
 ---
-<Base title={name} description={`All ${name} stories on TechBySenn, newest first.`}>
+<Base title={name} description={`All ${name} stories on ${SITE.name}, newest first.`}>
   <div class="wrap pt-6">
     <h1 class="display display-xl mb-12">{name}</h1>
     <Stories articles={articles} heading={articles.length === 1 ? '1 story' : `${articles.length} stories`} />

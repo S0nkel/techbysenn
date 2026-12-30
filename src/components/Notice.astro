@@ -1,0 +1,16 @@
+---
+import { getNotice } from '../lib/events';
+const notice = getNotice();
+---
+{notice && (
+  <aside id="notice" aria-label="Notice" data-until={notice.until} class="bg-ink px-4 py-3 text-center font-semibold text-page">
+    {notice.url ? <a href={notice.url} rel="noopener" class="underline underline-offset-4">{notice.text}</a> : notice.text}
+  </aside>
+)}
+
+<script>
+  // Also hides the message when it ended after the site was last built.
+  const notice = document.querySelector<HTMLElement>('#notice');
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Brussels' });
+  if (notice && notice.dataset.until! < today) notice.remove();
+</script>

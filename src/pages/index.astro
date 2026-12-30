@@ -5,14 +5,12 @@ import Event from '../components/Event.astro';
 import Stories from '../components/Stories.astro';
 import TikTokCard from '../components/TikTokCard.astro';
 import Base from '../layouts/Base.astro';
-import { getArticles } from '../lib/articles';
+import { getHome } from '../lib/articles';
 import { getUpcomingEvents } from '../lib/events';
 import { to } from '../site';
 
-const articles = await getArticles();
-const [featured, ...rest] = articles;
-const picks = rest.filter((article) => article.data.editorsPick).slice(0, 2);
-const latest = rest.filter((article) => !picks.includes(article)).slice(0, 24);
+const { featured, picks, rest } = getHome();
+const latest = rest.slice(0, 24);
 const [event] = getUpcomingEvents();
 ---
 <Base>

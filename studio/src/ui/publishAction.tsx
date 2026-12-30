@@ -45,7 +45,7 @@ export const PublishAction: DocumentActionComponent = (props) => {
     if (!draft) return
     setBusy(true)
     try {
-      const fields = type === 'article' ? fieldsForPublish(draft as unknown as ArticleLike) : {}
+      const fields = type === 'article' ? fieldsForPublish(draft as unknown as ArticleLike, published as unknown as ArticleLike | null) : {}
       const markers = await validateDocument({document: {...draft, ...fields}, workspace})
       setDialog({errors: messages(markers, 'error'), warnings: messages(markers, 'warning'), publishAt: (fields as {publishAt?: string}).publishAt, fields})
     } catch {

@@ -26,11 +26,16 @@ test('status: concept, ingepland, online en gewijzigd', () => {
 
 test('publiceren vult de datum in en onthoudt oude links', () => {
   const date = new Date('2027-01-10T12:00:00Z')
-  const first = fieldsForPublish({_id: 'drafts.a', slug: {current: 'one'}}, date)
+  const first = fieldsForPublish({_id: 'drafts.a', slug: {current: 'one'}}, null, date)
   assert.deepEqual(first, {publishAt: date.toISOString(), lastSlug: 'one', previousSlugs: []})
   const second = fieldsForPublish({_id: 'drafts.a', ...first, slug: {current: 'two'}})
   assert.deepEqual(second.previousSlugs, ['one'])
   assert.equal(second.publishAt, first.publishAt)
+  assert.equal('updatedAt' in second, false)
+  const later = new Date('2027-02-01T12:00:00Z')
+  assert.equal(fieldsForPublish({_id: 'drafts.a', ...first}, {_id: 'a', ...first}, later).updatedAt, later.toISOString())
+  // Nog ingepland: dan is het geen wijziging voor de lezer.
+  assert.equal('updatedAt' in fieldsForPublish({_id: 'drafts.a'}, {_id: 'a', publishAt: '2027-03-01T12:00:00Z'}, later), false)
   // Terug naar de eerste link: die mag niet naar zichzelf doorsturen.
   assert.deepEqual(fieldsForPublish({_id: 'drafts.a', ...second, slug: {current: 'one'}}).previousSlugs, ['two'])
 })

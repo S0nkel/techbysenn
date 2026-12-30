@@ -6,6 +6,10 @@ argument-hint: <link> <folder with slides>
 
 # New article
 
+> Articles now live in Sanity, not in `src/content/news/`. This command has not been
+> adapted yet (phase 4). Until then: do not create files there, tell the user this and
+> give the article as text to paste into the panel.
+
 Input: $ARGUMENTS (a link to a source and, usually, a folder with slides).
 Talk to the user in simple Dutch. The article itself is in English.
 

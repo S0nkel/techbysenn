@@ -2,10 +2,11 @@
 import SearchForm from '../components/SearchForm.astro';
 import StoryList from '../components/StoryList.astro';
 import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
 import { getArticles } from '../lib/articles';
-const latest = (await getArticles()).slice(0, 5);
+const latest = getArticles().slice(0, 5);
 ---
-<Base title="Search" description="Search all stories on TechBySenn." noindex>
+<Base title="Search" description={`Search all stories on ${SITE.name}.`} noindex>
   <div class="wrap pt-6">
     <h1 class="display display-xl">Search</h1>
     <p class="mt-5 mb-8 text-xl font-medium">Look for a device, an iOS version or any other word from a story.</p>

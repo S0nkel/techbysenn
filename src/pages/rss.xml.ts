@@ -9,7 +9,7 @@ export async function GET(context: APIContext) {
     description: SITE.description,
     site: new URL(to('/'), context.site).href,
     trailingSlash: false,
-    items: (await getArticles()).map((article) => ({
+    items: getArticles().map((article) => ({
       title: article.data.title,
       description: article.data.description,
       pubDate: article.data.date,

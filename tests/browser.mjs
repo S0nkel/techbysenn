@@ -1,17 +1,18 @@
 // Opens the site at three screen sizes, in light and dark, and reports every problem.
 // Usage: npm test             (tests the built site; run "npm run build" first)
-//        npm run test:drafts  (tests the local working version, drafts included)
+//        npm run test:drafts  (tests the local working version, drafts included; needs SANITY_READ_TOKEN in .env)
 import { spawn } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
+import { ask } from '../src/lib/sanity.ts';
 
 const dev = process.argv.includes('--dev');
 const port = Number(process.env.TEST_PORT) || (dev ? 4391 : 4392);
 const folder = (process.env.BASE_PATH || '').replace(/\/$/, '');
 const base = `http://localhost:${port}${folder}`;
 const articles = dev
-  ? readdirSync('src/content/news').map((slug) => `/news/${slug}`)
+  ? (await ask('*[_type == "article" && defined(slug.current)].slug.current', 'drafts')).map((slug) => `/news/${slug}`)
   : readdirSync('dist', { recursive: true }).map(String).filter((f) => /^news\/.*\.html$/.test(f)).map((f) => `/${f.replace('.html', '')}`);
 const top = dev ? [] : readdirSync('dist').filter((f) => f.endsWith('.html') && f !== 'index.html').map((f) => `/${f.replace('.html', '')}`);
 const pages = ['', ...top, ...articles];
@@ -23,7 +24,7 @@ mkdirSync(out, { recursive: true });
 
 const server = spawn(process.execPath, ['node_modules/astro/bin/astro.mjs', dev ? 'dev' : 'preview', '--port', String(port), '--ignore-lock'], {
   stdio: ['ignore', 'pipe', 'pipe'],
-  env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
+  env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1', ...(dev && { SANITY_DRAFTS: '1' }) },
 });
 let log = '';
 server.stdout.on('data', (d) => (log += d));
@@ -113,6 +114,8 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: calm });
     page.setDefaultTimeout(8000);
     await page.goto(base + path, { waitUntil: 'networkidle' });
+    // An article can also have galleries inside the text; the first one is tested.
+    await page.evaluate(() => document.querySelectorAll('.gallery').forEach((g, i) => i && g.remove()));
     const total = await page.locator('.gallery .slide').count();
     if (total > 1) {
       const at = async (n, what) => page.waitForFunction((n) => document.querySelector('.gallery .count b').textContent === String(n), n, { timeout: 4000 }).catch(() => problems.push(`${where}: ${what} does not reach slide ${n}`));
@@ -160,7 +163,7 @@ try {
     await page.clock.setFixedTime(new Date('2099-01-01'));
     for (const path of ['', '/calendar']) {
       await page.goto(base + path);
-      if (await page.locator('[data-until]').count()) problems.push(`${path || '/'}: an old event is still shown`);
+      if (await page.locator('article[data-until]').count()) problems.push(`${path || '/'}: an old event is still shown`);
     }
   }
 

@@ -1,12 +1,17 @@
-/** Everything that describes the site as a whole lives here. */
+import { content } from './lib/sanity';
+
+const { settings } = content;
+if (!settings) throw new Error('Instellingen is not published in Sanity.');
+
+/** Everything that describes the site as a whole. The owner edits this in the panel, under Instellingen. */
 export const SITE = {
-  name: 'TechBySenn',
-  description: 'Apple news, explained in plain English. The full story behind the slideshows on TikTok.',
-  tiktok: 'https://www.tiktok.com/@techbysenn',
-  handle: '@techbysenn',
-  email: 'techbysenn@gmail.com',
-  disclaimer: 'TechBySenn is an independent site and is not affiliated with Apple Inc.',
-} as const;
+  name: settings.siteName,
+  description: settings.description,
+  tiktok: settings.tiktokUrl,
+  handle: settings.tiktokUrl.match(/@[\w.]+/)?.[0] ?? 'TikTok',
+  email: settings.email,
+  disclaimer: `${settings.siteName} is an independent site and is not affiliated with Apple Inc.`,
+};
 
 export const TYPES = ['News', 'Rumors', 'Tips', 'Reviews'] as const;
 

@@ -1,25 +1,23 @@
 ---
-import { render } from 'astro:content';
 import ArrowButton from '../../components/ArrowButton.astro';
+import Blocks from '../../components/Blocks.astro';
 import Cover from '../../components/Cover.astro';
 import Gallery from '../../components/Gallery.astro';
 import Meta from '../../components/Meta.astro';
 import Share from '../../components/Share.astro';
 import StoryList from '../../components/StoryList.astro';
 import Base from '../../layouts/Base.astro';
-import { formatDate, getArticles, getRelated, readingMinutes } from '../../lib/articles';
+import { formatDate, getArticles, getRelated, isoDay, readingMinutes } from '../../lib/articles';
 import { SITE, to } from '../../site';
 
 export async function getStaticPaths() {
-  const all = await getArticles();
-  return all.map((article) => ({
+  return getArticles().map((article) => ({
     params: { slug: article.id },
-    props: { article, related: getRelated(article, all) },
+    props: { article, related: getRelated(article) },
   }));
 }
 const { article, related } = Astro.props;
 const data = article.data;
-const { Content } = await render(article);
 const shareImage = to(`/og/${article.id}.png`);
 const absolute = (path: string) => new URL(path, Astro.site).href;
 const publisher = { '@type': 'Organization', name: SITE.name, url: absolute(to('/')) };
@@ -36,7 +34,6 @@ const jsonLd = {
   author: publisher,
   publisher,
 };
-const day = (date: Date) => date.toISOString().slice(0, 10);
 const minutes = readingMinutes(article);
 ---
 <Base title={data.title} description={data.description} image={shareImage} article={{ published: data.date, updated: data.updated }}>
@@ -44,17 +41,18 @@ const minutes = readingMinutes(article);
   <article class="wrap" data-pagefind-body>
     <header data-accent={data.accent} class:list={['surface relative flex min-h-[28rem] flex-col p-6 sm:p-10 lg:min-h-[36rem] lg:p-14', data.cover && 'lg:mb-10 lg:pr-[44%]']}>
       <Meta article={article} />
+      {data.tags.length > 0 && <span hidden data-tags={data.tags.join(', ')} data-pagefind-index-attrs="data-tags"></span>}
       <h1 class:list={['display mt-4 max-w-[12ch]', data.title.length > 40 ? 'display-lg' : data.cover ? 'text-[clamp(3.4rem,7.5vw,6.75rem)]' : 'display-xl']}>{data.title}</h1>
       <p class="mt-6 max-w-[36rem] text-lg leading-snug font-medium sm:text-xl">{data.description}</p>
-      {data.cover && data.coverAlt && (
+      {data.cover && (
         <div class="mt-8 flex flex-1 items-center justify-center lg:absolute lg:top-10 lg:right-14 lg:-bottom-10 lg:mt-0 lg:w-[36%]">
-          <Cover image={data.cover} alt={data.coverAlt} eager sizes="(min-width: 64rem) 32rem, 80vw" class="max-h-[28rem] lg:max-h-full" />
+          <Cover image={data.cover} eager sizes="(min-width: 64rem) 32rem, 80vw" class="max-h-[28rem] lg:max-h-full" />
         </div>
       )}
       <div class="mt-auto flex flex-wrap items-center justify-between gap-4 pt-10" data-pagefind-ignore>
         <p class="font-medium text-soft">
-          <time datetime={day(data.date)}>{formatDate(data.date)}</time> · {minutes} min read
-          {data.updated && <span class="block">Updated <time datetime={day(data.updated)}>{formatDate(data.updated)}</time></span>}
+          <time datetime={isoDay(data.date)}>{formatDate(data.date)}</time> · {minutes} min read
+          {data.updated && isoDay(data.updated) !== isoDay(data.date) && <span class="block">Updated <time datetime={isoDay(data.updated)}>{formatDate(data.updated)}</time></span>}
         </p>
       </div>
     </header>
@@ -67,8 +65,8 @@ const minutes = readingMinutes(article);
 
     {data.slides && <div class="mt-5"><Gallery slides={data.slides} accent={data.accent} /></div>}
 
-    <div class="mt-14 grid gap-12 lg:mt-20 lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] lg:gap-20">
-      <div class="prose"><Content /></div>
+    <div class="mt-14 grid grid-cols-[minmax(0,1fr)] gap-12 lg:mt-20 lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] lg:gap-20">
+      <div class="prose"><Blocks blocks={article.blocks} accent={data.accent} /></div>
       <aside class="grid content-start gap-8 lg:pt-2" data-pagefind-ignore>
         <section>
           <h2 class="text-xl font-extrabold tracking-[-0.03em]">Sources</h2>

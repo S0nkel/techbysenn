@@ -4,7 +4,7 @@ import { SITE, to } from '../site';
 import ArrowButton from './ArrowButton.astro';
 
 const links = [
-  ...(await getMenu()),
+  ...getMenu(),
   { label: 'About', href: to('/about') },
   { label: 'Contact', href: to('/contact') },
   { label: 'Privacy', href: to('/privacy') },

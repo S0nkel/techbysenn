@@ -1,31 +1,31 @@
-import { z } from 'astro/zod';
-import raw from '../data/events.json';
+import { formatDate, isoDay } from './dates';
+import { content } from './sanity';
 
-const day = z.iso.date('Write dates as 2027-06-07');
-
-const events = z
-  .array(
-    z
-      .strictObject({
-        title: z.string().min(1),
-        /** What visitors read, such as "June 7, 2027" or "Spring 2027". */
-        when: z.string().min(1),
-        from: day,
-        /** The last day this is still upcoming. The item disappears the day after. */
-        until: day,
-        status: z.enum(['confirmed', 'expected']),
-        note: z.string().min(1).optional(),
-        source: z.strictObject({ name: z.string().min(1), url: z.url() }),
-      })
-      .refine((event) => event.from <= event.until, 'until cannot be earlier than from'),
-  )
-  .parse(raw);
-
+const events = content.events
+  .filter((event) => event.startDate && event.endDate)
+  .map((event) => ({
+    title: event.name,
+    /** What visitors read, such as "June 7, 2027" or "Spring 2027". */
+    when: event.dateText?.trim() || formatDate(new Date(`${event.startDate}T12:00:00Z`)),
+    from: event.startDate,
+    /** The last day this is still upcoming. The item disappears the day after. */
+    until: event.endDate,
+    status: event.status === 'confirmed' ? 'confirmed' : 'expected',
+    note: event.note,
+    source: { name: event.sourceName, url: event.sourceUrl },
+  }));
 export type AppleEvent = (typeof events)[number];
 
 export function getUpcomingEvents(): AppleEvent[] {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = isoDay();
   return events
     .filter((event) => event.until >= today)
-    .sort((a, b) => a.from.localeCompare(b.from) || a.until.localeCompare(b.until));
+    .sort((a, b) => a.from.localeCompare(b.from) || a.until.localeCompare(b.until) || a.title.localeCompare(b.title));
+}
+
+/** The short message on top of the site, or nothing. */
+export function getNotice() {
+  const notice = content.home?.notice;
+  if (!notice?.text?.trim() || !notice.endDate || notice.endDate < isoDay()) return undefined;
+  return { text: notice.text, url: notice.url, until: notice.endDate };
 }

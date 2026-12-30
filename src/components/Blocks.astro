@@ -1,0 +1,108 @@
+---
+import { toHTML, uriLooksSafe } from '@portabletext/to-html';
+import { toPhoto, widthsFor, type Photo } from '../lib/images';
+import type { Block } from '../lib/sanity';
+import { to, type Accent } from '../site';
+import ArrowButton from './ArrowButton.astro';
+import Gallery from './Gallery.astro';
+import { Picture } from 'astro:assets';
+
+/** Turns the blocks from the panel into the page. */
+interface Props { blocks: Block[]; accent?: Accent }
+const { blocks, accent = 'coral' } = Astro.props;
+
+const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+const html = (text: Block[]) =>
+  toHTML(text as any, {
+    components: {
+      marks: {
+        link: ({ children, value }) => {
+          const href = String(value?.href ?? '');
+          if (!uriLooksSafe(href)) return children;
+          if (href.startsWith('/')) return `<a href="${escape(to(href))}">${children}</a>`;
+          return `<a href="${escape(href)}"${href.startsWith('http') ? ' rel="noopener"' : ''}>${children}</a>`;
+        },
+      },
+    },
+    onMissingComponent: false,
+  });
+
+// Text blocks that follow each other stay together, so that lists become one list.
+type Part = { text: Block[] } | { block: Block };
+const parts: Part[] = [];
+for (const block of blocks) {
+  const last = parts.at(-1);
+  if (block._type !== 'block') parts.push({ block });
+  // An empty line in the panel is not a paragraph.
+  else if (!block.children?.some((child: { text?: string }) => child.text?.trim())) continue;
+  else if (last && 'text' in last) last.text.push(block);
+  else parts.push({ text: [block] });
+}
+const photos = (images: any[] | undefined): Photo[] =>
+  (images ?? []).flatMap((image, index, all) => toPhoto(image, image.alt?.trim() || `Slide ${index + 1} of ${all.length}`) ?? []);
+const isTikTok = (url: string) => /(^|\.)tiktok\.com$/.test(new URL(url).hostname);
+---
+{parts.map((part) => {
+  if ('text' in part) return <Fragment set:html={html(part.text)} />;
+  const { block } = part;
+  switch (block._type) {
+    case 'photo': {
+      const photo = toPhoto(block as any);
+      return photo && (
+        <figure>
+          <Picture src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} formats={['avif', 'webp']} widths={widthsFor(photo, [360, 720, 1080], 1440)} sizes="(min-width: 46rem) 42rem, 92vw" />
+          {(block.caption || block.credit) && <figcaption>{[block.caption, block.credit].filter(Boolean).join(' · ')}</figcaption>}
+        </figure>
+      );
+    }
+    case 'gallery': {
+      const slides = photos(block.images);
+      return slides.length > 0 && (
+        <figure>
+          <Gallery slides={slides} accent={accent} label={`Photos ${parts.filter((p) => 'block' in p && p.block._type === 'gallery').indexOf(part) + 1}`} />
+          {block.credit && <figcaption>{block.credit}</figcaption>}
+        </figure>
+      );
+    }
+    case 'video': {
+      const photo = toPhoto(block.image);
+      return (
+        <div class="box">
+          {photo && <Picture src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} formats={['avif', 'webp']} widths={widthsFor(photo, [360, 720, 1080], 1440)} sizes="(min-width: 46rem) 38rem, 84vw" />}
+          <p class="box-title">{block.title}</p>
+          <ArrowButton href={block.url} external>{isTikTok(block.url) ? 'Watch on TikTok' : 'Watch on YouTube'}</ArrowButton>
+        </div>
+      );
+    }
+    case 'quote':
+      return (
+        <figure>
+          <blockquote>“{block.text}”</blockquote>
+          <figcaption>{block.url ? <a href={block.url} rel="noopener">{block.source}</a> : block.source}</figcaption>
+        </figure>
+      );
+    case 'summary':
+      return (
+        <div class="box surface" data-accent={accent}>
+          <p class="box-title">Quick summary</p>
+          <ul>{(block.points ?? []).map((point: string) => <li>{point}</li>)}</ul>
+        </div>
+      );
+    case 'steps':
+      return (
+        <div class="steps">
+          {block.title && <p class="box-title">{block.title}</p>}
+          <ol>{(block.items ?? []).map((item: string) => <li>{item}</li>)}</ol>
+        </div>
+      );
+    case 'callout':
+      return (
+        <div class:list={['box', block.tone === 'warning' && 'warning']}>
+          <p class="box-title">{block.tone === 'warning' ? 'Watch out' : 'Tip'}</p>
+          <p class="whitespace-pre-line">{block.text}</p>
+        </div>
+      );
+    case 'divider':
+      return <hr />;
+  }
+})}

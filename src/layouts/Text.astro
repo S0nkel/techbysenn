@@ -1,11 +1,21 @@
 ---
+import Blocks from '../components/Blocks.astro';
+import { getPage } from '../lib/pages';
 import Base from './Base.astro';
-interface Props { title: string; heading: string; description: string }
-const { title, heading, description } = Astro.props;
+
+/** A page with only text. Something extra, like a button, goes below the first paragraph. */
+interface Props { page: Parameters<typeof getPage>[0]; title: string }
+const { page, title } = Astro.props;
+const { heading, description, body } = getPage(page);
+const extra = Astro.slots.has('default');
 ---
 <Base title={title} description={description}>
   <div class="wrap pt-6">
     <h1 class="display display-xl max-w-[12ch]">{heading}</h1>
-    <div class="prose mt-12"><slot /></div>
+    <div class="prose mt-12">
+      <Blocks blocks={extra ? body.slice(0, 1) : body} />
+      {extra && <p class="not-prose"><slot /></p>}
+      {extra && <Blocks blocks={body.slice(1)} />}
+    </div>
   </div>
 </Base>

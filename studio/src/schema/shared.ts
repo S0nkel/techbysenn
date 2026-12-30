@@ -1,6 +1,9 @@
 import {defineField, type CustomValidator} from 'sanity'
 import {videoPlatform} from '../logic/article'
 
+/** Bestanden die de website kan tonen. */
+export const photoFiles = {accept: 'image/png,image/jpeg,image/webp,image/heic'}
+
 /** Een foto zonder beschrijving is een fout. Bij slides is het een waarschuwing. */
 export const altField = (what: string, level: 'error' | 'warning' = 'error') =>
   defineField({

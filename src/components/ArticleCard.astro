@@ -1,12 +1,12 @@
 ---
-import { articleUrl, formatDate, type Article } from '../lib/articles';
+import { articleUrl, formatDate, isoDay, type Article } from '../lib/articles';
 import ArrowButton from './ArrowButton.astro';
 import Cover from './Cover.astro';
 import Meta from './Meta.astro';
 
 interface Props { article: Article; featured?: boolean; heading?: 'h2' | 'h3' }
 const { article, featured = false, heading = 'h3' } = Astro.props;
-const { title, description, date, accent, cover, coverAlt, type } = article.data;
+const { title, description, date, accent, cover, type } = article.data;
 const Heading = featured ? 'h1' : heading;
 ---
 <article
@@ -24,14 +24,13 @@ const Heading = featured ? 'h1' : heading;
   </Heading>
   <p class:list={['mt-5 max-w-[34rem] leading-snug font-medium', featured ? 'text-lg sm:text-xl' : 'text-lg']}>{description}</p>
 
-  {cover && coverAlt && (
+  {cover && (
     <div class:list={[
       'relative mt-8 -mb-4 flex flex-1 items-end justify-center',
       featured && 'lg:absolute lg:top-10 lg:right-14 lg:-bottom-10 lg:mt-0 lg:mb-0 lg:w-[36%] lg:items-center',
     ]}>
       <Cover
         image={cover}
-        alt={coverAlt}
         eager={featured}
         sizes={featured ? '(min-width: 64rem) 32rem, 80vw' : '(min-width: 48rem) 24rem, 75vw'}
         class={featured ? 'max-h-[26rem] lg:max-h-full' : 'max-h-72'}
@@ -40,7 +39,7 @@ const Heading = featured ? 'h1' : heading;
   )}
 
   <div class="relative mt-auto pt-10">
-    <p class="mb-4 text-soft font-medium"><time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time></p>
+    <p class="mb-4 text-soft font-medium"><time datetime={isoDay(date)}>{formatDate(date)}</time></p>
     <div aria-hidden="true" class="pointer-events-none max-w-md"><ArrowButton wide>Read the story</ArrowButton></div>
   </div>
 </article>

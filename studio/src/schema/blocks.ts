@@ -9,7 +9,7 @@ import {RemoveIcon} from '@sanity/icons/Remove'
 import {StarIcon} from '@sanity/icons/Star'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {videoPlatform} from '../logic/article'
-import {altField, creditField, webLink} from './shared'
+import {altField, creditField, photoFiles, webLink} from './shared'
 
 const link = {
   name: 'link',
@@ -62,6 +62,7 @@ const photo = defineArrayMember({
   title: 'Foto',
   type: 'image',
   icon: ImageIcon,
+  options: photoFiles,
   fields: [
     altField('de foto in de tekst'),
     defineField({name: 'caption', title: 'Onderschrift', type: 'string'}),
@@ -82,7 +83,7 @@ const gallery = defineArrayMember({
       description: 'Sleep meerdere foto’s tegelijk hierheen. Versleep ze om de volgorde te veranderen.',
       type: 'array',
       options: {layout: 'grid'},
-      of: [defineArrayMember({type: 'image', fields: [altField('elke foto in de galerij', 'warning')]})],
+      of: [defineArrayMember({type: 'image', options: photoFiles, fields: [altField('elke foto in de galerij', 'warning')]})],
       validation: (rule) => rule.min(2).error('Zet minstens 2 foto’s in de galerij.').required(),
     }),
     creditField,
@@ -119,6 +120,7 @@ const video = defineArrayMember({
       title: 'Voorbeeldbeeld',
       description: 'Bezoekers zien dit beeld met een link. Zo laadt de site geen trackers van YouTube of TikTok.',
       type: 'image',
+      options: photoFiles,
       fields: [altField('het beeld van de video')],
     }),
   ],

@@ -7,7 +7,7 @@ import {apiVersion, timeZone} from '../env'
 import {hasCheck, hasText, publicId, toSlug} from '../logic/article'
 import {AccentInput} from '../ui/AccentInput'
 import {CounterInput} from '../ui/CounterInput'
-import {altField, creditField, isTikTok, webLink} from './shared'
+import {altField, creditField, isTikTok, photoFiles, webLink} from './shared'
 
 export const TYPES = ['News', 'Rumors', 'Tips', 'Reviews']
 export const CATEGORIES = ['iPhone', 'iPad', 'Mac', 'Watch', 'Audio & TV', 'iOS', 'Apple']
@@ -61,6 +61,7 @@ export const article = defineType({
       title: 'Coverbeeld',
       description: 'Een PNG zonder achtergrond verschijnt als los toestel. Een andere foto krijgt ronde hoeken.',
       type: 'image',
+      options: photoFiles,
       group: 'write',
       fields: [altField('het coverbeeld'), creditField],
       validation: (rule) => [
@@ -88,7 +89,7 @@ export const article = defineType({
       type: 'array',
       group: 'slides',
       options: {layout: 'grid'},
-      of: [defineArrayMember({name: 'slide', title: 'Slide', type: 'image', fields: [altField('elke slide', 'warning')]})],
+      of: [defineArrayMember({name: 'slide', title: 'Slide', type: 'image', options: photoFiles, fields: [altField('elke slide', 'warning')]})],
     }),
     defineField({
       name: 'slidesCredit',
@@ -216,7 +217,8 @@ export const article = defineType({
       group: 'settings',
       options: {dateFormat: 'DD/MM/YYYY', timeFormat: 'HH:mm', timeStep: 15, displayTimeZone: timeZone, allowTimeZoneSwitch: false},
     }),
-    // Deze twee vult de publiceerknop zelf in, voor de doorverwijzingen.
+    // Deze drie vult de publiceerknop zelf in: de wijzigingsdatum en de doorverwijzingen.
+    defineField({name: 'updatedAt', type: 'datetime', hidden: true, readOnly: true}),
     defineField({name: 'lastSlug', type: 'string', hidden: true, readOnly: true}),
     defineField({name: 'previousSlugs', type: 'array', of: [{type: 'string'}], hidden: true, readOnly: true}),
   ],

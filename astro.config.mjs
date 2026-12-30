@@ -1,16 +1,15 @@
-import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import { ask } from './src/lib/sanity.ts';
 
 // GitHub fills in the real address by itself while publishing (see
 // .github/workflows/publish.yml), also when a custom domain is added later.
 const site = process.env.SITE_URL || 'http://localhost:4321';
 const base = process.env.BASE_PATH || '/';
 
-const today = new Date().toISOString().slice(0, 10);
-const events = JSON.parse(readFileSync(new URL('./src/data/events.json', import.meta.url), 'utf8'));
-const calendarIsEmpty = !events.some((event) => event.until >= today);
+const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Brussels' });
+const calendarIsEmpty = (await ask(`count(*[_type == "event" && endDate >= "${today}"])`)) === 0;
 
 export default defineConfig({
   site,
@@ -18,6 +17,8 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'never',
   build: { format: 'file' },
+  // Photos from the panel are downloaded while building and served from our own site.
+  image: { domains: ['cdn.sanity.io'] },
   devToolbar: { enabled: false },
   integrations: [
     sitemap({

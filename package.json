@@ -11,8 +11,9 @@
     "build": "astro check && astro build && pagefind --site dist --quiet",
     "preview": "astro preview",
     "test": "npm run check && node tests/browser.mjs",
-    "test:drafts": "node tests/browser.mjs --dev",
-    "check": "node tests/check-site.mjs"
+    "test:drafts": "node --env-file-if-exists=.env tests/browser.mjs --dev",
+    "check": "node tests/check-site.mjs",
+    "dev:drafts": "SANITY_DRAFTS=1 node --env-file-if-exists=.env node_modules/astro/bin/astro.mjs dev"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@portabletext/to-html": "^6.0.0",
     "@types/node": "^26.6.12",
     "axe-core": "^4.14.1",
     "pagefind": "^1.6.0",

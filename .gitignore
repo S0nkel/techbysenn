@@ -3,3 +3,5 @@ dist/
 .astro/
 .DS_Store
 test-output/
+.env
+.env.local

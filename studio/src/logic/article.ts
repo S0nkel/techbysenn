@@ -56,8 +56,12 @@ export function filterEntries<T extends ArticleLike>(entries: Entry<T>[], filter
   return filter === 'ingepland' ? list.reverse() : list
 }
 
-/** Wat de publiceerknop zelf invult: de datum en het geheugen van oude links. */
-export function fieldsForPublish(draft: ArticleLike, now = new Date()) {
+/**
+ * Wat de publiceerknop zelf invult: de datum, het geheugen van oude links en,
+ * als het artikel al online stond, de datum van de wijziging.
+ */
+export function fieldsForPublish(draft: ArticleLike, published?: ArticleLike | null, now = new Date()) {
+  const wasOnline = Boolean(published?.publishAt && Date.parse(published.publishAt) <= now.getTime())
   const slug = draft.slug?.current ?? ''
   const old = new Set(draft.previousSlugs ?? [])
   if (draft.lastSlug && draft.lastSlug !== slug) old.add(draft.lastSlug)
@@ -66,6 +70,7 @@ export function fieldsForPublish(draft: ArticleLike, now = new Date()) {
     publishAt: draft.publishAt || now.toISOString(),
     lastSlug: slug,
     previousSlugs: [...old],
+    ...(wasOnline ? {updatedAt: now.toISOString()} : {}),
   }
 }
 

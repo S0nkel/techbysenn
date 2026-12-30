@@ -4,7 +4,7 @@ import { SITE, to, type NavItem } from '../site';
 import ThemeSwitch from './ThemeSwitch.astro';
 
 interface Props { menu?: NavItem[] }
-const { menu = await getMenu() } = Astro.props;
+const { menu = getMenu() } = Astro.props;
 const here = Astro.url.pathname.replace(/(\.html|\/)$/, '') || '/';
 const current = (href: string) => (here === href ? 'page' : undefined);
 ---

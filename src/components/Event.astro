@@ -16,9 +16,9 @@ const { event, heading: Heading = 'h2', class: extra } = Astro.props;
 </article>
 
 <script>
-  // The site is rebuilt every night. This also hides an event that ended since then.
-  const today = new Date().toISOString().slice(0, 10);
-  for (const event of document.querySelectorAll<HTMLElement>('[data-until]')) {
+  // Also hides an event that ended after the site was last built.
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Brussels' });
+  for (const event of document.querySelectorAll<HTMLElement>('article[data-until]')) {
     if (event.dataset.until! < today) (event.closest('[data-event-block]') ?? event).remove();
   }
   const list = document.querySelector('[data-event-list]');
