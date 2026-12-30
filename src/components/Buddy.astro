@@ -1,71 +1,148 @@
 ---
 /**
- * The TechBySenn buddy: our own little character. Decoration only, so screen readers skip it.
- * It is not Apple's "Lil Finder Guy" and should not start to look like it: no blue and white halves.
+ * The little blue and white helper, drawn after photos the owner chose. The numbers are the pixels of
+ * the first photo, so parts can be compared with it. Decoration only: screen readers skip it, and it is not the logo.
  */
 interface Props { pose: 'wave' | 'mail' | 'search' | 'lost' | 'calendar' | 'phone' | 'lock' | 'peek'; class?: string }
 const { pose, class: extra } = Astro.props;
-const holds = ['calendar', 'phone', 'lock'].includes(pose);
+
+// More than one buddy can stand on a page, so each one gets its own names for its colors.
+const id = `b${((globalThis as { buddies?: number }).buddies = ((globalThis as { buddies?: number }).buddies ?? 0) + 1)}`;
+const use = (name: string) => `url(#${id}${name})`;
+
+const VIEW: Partial<Record<typeof pose, string>> = { calendar: '600 20 1070 1050', peek: '610 40 740 625' };
+const HEAD = 'M980 66C1105 66 1205 128 1250 226C1282 298 1298 372 1298 440C1298 560 1200 629 985 629C760 629 655 560 655 440C655 372 668 300 698 238C745 135 850 66 980 66Z';
+const BODY = 'M822 590C806 660 797 715 787 785C777 850 780 893 796 936C808 965 813 980 818 1000Q825 1033 862 1033H912Q950 1032 950 1000V946Q950 931 962 931H981Q993 931 993 946V1000Q994 1034 1034 1034H1078Q1118 1033 1125 1000C1134 955 1175 880 1177 795C1178 755 1191 728 1190 692C1188 650 1172 620 1150 590Z';
+const ARM_L = 'M815 603C768 622 735 665 721 715C707 768 716 818 745 840Q761 848 774 831C784 815 786 800 780 786C778 757 790 725 815 700Q850 650 815 603Z';
+const ARM_R = 'M1135 606C1165 609 1205 610 1236 601C1256 594 1272 583 1296 576Q1334 566 1345 590C1352 612 1352 630 1348 642Q1342 654 1316 666C1290 685 1262 692 1230 698C1200 704 1172 716 1135 716A55 55 0 0 1 1135 606Z';
+const MITT = 'M1135 604C1190 604 1236 578 1288 564C1346 552 1382 586 1378 626C1372 668 1330 682 1290 690C1244 700 1190 720 1135 716A56 56 0 0 1 1135 604Z';
+const FINGER = 'M1296 582L1318 554Q1335 536 1346 550Q1351 561 1344 580L1340 610Z';
+const mitt = pose === 'wave' || pose === 'lost';
+const both = pose === 'phone' || pose === 'lock';
+const HEART = 'M0 16C-46-14-28-52 0-28C28-52 46-14 0 16Z';
 ---
-<svg class:list={['buddy', `is-${pose}`, extra]} viewBox={pose === 'peek' ? '66 6 168 146' : '0 0 300 280'} aria-hidden="true" focusable="false">
-  {pose !== 'peek' && <ellipse class="ground" cx="150" cy="262" rx="62" ry="9" />}
-  <g class="whole">
-    {pose !== 'peek' && (
-      <>
-        <g class="dark"><rect x="112" y="218" width="31" height="42" rx="14" /><rect x="157" y="218" width="31" height="42" rx="14" /></g>
-        {!holds && pose !== 'lost' && pose !== 'mail' && <path class="arm" d="M114 186Q88 204 92 224" />}
-        <rect class="skin" x="103" y="154" width="94" height="88" rx="40" />
-        <ellipse class="belly" cx="150" cy="208" rx="29" ry="26" />
-      </>
-    )}
-    <g class="head">
-      <g class="antenna"><path d="M150 58q-3-19 11-29" /><circle cx="164" cy="22" r="9" /></g>
-      <rect class="skin" x="78" y="52" width="144" height="118" rx="57" />
-      <path class="shine" d="M98 92q7-20 27-27" />
-      <circle class="cheek" cx="97" cy="140" r="9" /><circle class="cheek" cx="203" cy="140" r="9" />
-      <circle class="lens" cx="122" cy="112" r="24" /><circle class="lens" cx="178" cy="112" r="24" />
-      <g class="look"><g class="eyes"><circle cx="122" cy="112" r="8.5" /><circle cx="178" cy="112" r="8.5" /><circle class="glint" cx="125" cy="109" r="2.6" /><circle class="glint" cx="181" cy="109" r="2.6" /></g></g>
-      <path class="frame" d="M146 109q4-5 8 0M98 108l-18-5M202 108l18-5" />
-      <path class="mouth" d={pose === 'lost' ? 'M136 151q5-7 10 0t10 0 10 0' : 'M139 147q11 11 22 0'} />
+<svg class:list={['buddy', `is-${pose}`, extra]} viewBox={VIEW[pose] ?? '500 20 1000 1050'} aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id={`${id}hb`} gradientUnits="userSpaceOnUse" cx="790" cy="170" r="560"><stop offset="0" stop-color="#57bdff" /><stop offset=".3" stop-color="#2aa5fb" /><stop offset=".65" stop-color="#0d8cee" /><stop offset="1" stop-color="#0a6bcb" /></radialGradient>
+    <radialGradient id={`${id}hw`} gradientUnits="userSpaceOnUse" cx="1030" cy="150" r="520"><stop offset="0" stop-color="#cdeefa" /><stop offset=".4" stop-color="#b3e0f3" /><stop offset=".75" stop-color="#94cde8" /><stop offset="1" stop-color="#6fb1d6" /></radialGradient>
+    <radialGradient id={`${id}rim`} gradientUnits="userSpaceOnUse" cx="1010" cy="340" r="362"><stop offset=".88" stop-color="#eafaff" stop-opacity="0" /><stop offset="1" stop-color="#eafaff" stop-opacity=".28" /></radialGradient>
+    <radialGradient id={`${id}shine`}><stop offset="0" stop-color="#fff" stop-opacity=".5" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></radialGradient>
+    <linearGradient id={`${id}bw`} gradientUnits="userSpaceOnUse" x1="760" y1="600" x2="860" y2="1040"><stop offset="0" stop-color="#94cbe6" /><stop offset=".4" stop-color="#b9e3f4" /><stop offset=".7" stop-color="#a0d3ec" /><stop offset="1" stop-color="#7fbadb" /></linearGradient>
+    <linearGradient id={`${id}bb`} gradientUnits="userSpaceOnUse" x1="1010" y1="600" x2="1080" y2="1040"><stop offset="0" stop-color="#1569cd" /><stop offset=".38" stop-color="#2b91f0" /><stop offset=".68" stop-color="#1c7bdc" /><stop offset="1" stop-color="#1262b6" /></linearGradient>
+    <linearGradient id={`${id}ab`} gradientUnits="userSpaceOnUse" x1="1200" y1="580" x2="1230" y2="705"><stop offset="0" stop-color="#4aa9f8" /><stop offset=".5" stop-color="#2489ec" /><stop offset="1" stop-color="#1568c8" /></linearGradient>
+    <linearGradient id={`${id}aw`} gradientUnits="userSpaceOnUse" x1="712" y1="740" x2="808" y2="760"><stop offset="0" stop-color="#cdedf9" /><stop offset=".55" stop-color="#aedcf0" /><stop offset="1" stop-color="#7db8da" /></linearGradient>
+    <radialGradient id={`${id}sh`}><stop offset="0" stop-color="#0a2f6b" stop-opacity=".5" /><stop offset=".6" stop-color="#0a2f6b" stop-opacity=".26" /><stop offset="1" stop-color="#0a2f6b" stop-opacity="0" /></radialGradient>
+    <clipPath id={`${id}cw`}><path d="M981 0H1400V700H1030V469Q1030 462 1023 462H988Q981 462 981 455Z" /></clipPath>
+    <clipPath id={`${id}ch`}><path d={HEAD} /></clipPath>
+    <clipPath id={`${id}cb`}><path d={BODY} /></clipPath>
+    <clipPath id={`${id}cl`}><path d="M700 500H976V1100H700Z" /></clipPath>
+    <clipPath id={`${id}cr`}><path d="M975 500H1300V1100H975Z" /></clipPath>
+    <linearGradient id={`${id}fade`} gradientUnits="userSpaceOnUse" x1="1118" y1="0" x2="1184" y2="0"><stop offset="0" stop-color="#000" /><stop offset="1" stop-color="#fff" /></linearGradient>
+    <mask id={`${id}ma`} maskUnits="userSpaceOnUse" x="1060" y="480" width="340" height="300"><rect x="1060" y="480" width="340" height="300" fill={use('fade')} /></mask>
+    <clipPath id={`${id}ph`}><rect x="918" y="726" width="124" height="196" rx="14" /></clipPath>
+  </defs>
+
+  {pose !== 'peek' && <ellipse class="ground" cx="972" cy="1034" rx="215" ry="24" fill={use('sh')} />}
+
+  {pose === 'calendar' && (
+    <g class="calendar">
+      <rect x="1392" y="236" width="244" height="250" rx="34" fill="#c9d3dc" />
+      <rect x="1384" y="224" width="244" height="250" rx="34" fill="#fff" />
+      <g fill="#cfd6de">{[0, 1, 2].flatMap((row) => [0, 1, 2, 3].map((column) => <circle cx={1430 + column * 51} cy={334 + row * 46} r="12" />))}</g>
+      <circle class="today" cx="1532" cy="380" r="24" fill="#2489ec" />
+      <g class="sheet"><path d="M1384 296H1628V440A34 34 0 0 1 1594 474H1418A34 34 0 0 1 1384 440Z" fill="#f4f7fa" /><path d="M1440 345H1572M1440 395H1530" stroke="#c4ced8" stroke-width="16" stroke-linecap="round" /></g>
+      <path d="M1384 300V258A34 34 0 0 1 1418 224H1594A34 34 0 0 1 1628 258V300Z" fill="#ff5b50" />
+      <path d="M1450 204V246M1562 204V246" stroke="#22306a" stroke-width="16" stroke-linecap="round" />
     </g>
-    {pose === 'peek' && <g class="dark"><rect x="84" y="136" width="34" height="26" rx="13" /><rect class="hello" x="182" y="136" width="34" height="26" rx="13" /></g>}
-    {pose === 'wave' && <g class="waving"><path class="arm" d="M188 186Q222 178 232 142" /></g>}
-    {pose === 'lost' && <><path class="arm" d="M113 188Q84 196 72 172" /><path class="arm" d="M187 188Q216 196 228 172" /></>}
-    {pose === 'mail' && (
-      <>
-        <path class="arm" d="M113 188Q88 204 74 184" />
-        <g transform="rotate(-9 66 168)"><rect class="case" x="49" y="140" width="34" height="54" rx="8" /><rect class="screen" x="53" y="145" width="26" height="42" rx="4" /></g>
-        <g class="throwing"><path class="arm" d="M188 188Q222 186 236 158" /></g>
-      </>
+  )}
+
+  <g class="hop"><g class="whole">
+    {pose !== 'peek' && (
+      <g class="body">
+        <path d={BODY} fill={use('bw')} clip-path={use('cl')} /><path d={BODY} fill={use('bb')} clip-path={use('cr')} />
+        <g clip-path={use('cb')}><ellipse cx="985" cy="618" rx="260" ry="62" fill={use('sh')} /><ellipse cx="1190" cy="840" rx="80" ry="210" fill={use('sh')} opacity=".6" /></g>
+      </g>
+    )}
+    {pose !== 'peek' && !both && (
+      <g class="arm-l"><path d={ARM_L} fill={use('aw')} /><ellipse cx="774" cy="801" rx="15" ry="20" transform="rotate(-18 774 801)" fill="#c0e6f5" /></g>
+    )}
+
+    <g class="head"><g class="turn">
+      <path d={HEAD} fill={use('hb')} />
+      <path d={HEAD} fill={use('rim')} />
+      <path d={HEAD} fill={use('hw')} clip-path={use('cw')} />
+      <ellipse cx="800" cy="205" rx="84" ry="34" transform="rotate(-52 800 205)" fill={use('shine')} />
+      <g clip-path={use('ch')}><g class="face">
+        <g class="eyes"><g class="blink">
+          <g class="eye-l"><ellipse cx="859" cy="432" rx="22" ry="23" fill="#0b0d12" /></g>
+          <g class="eye-r"><ellipse cx="1099" cy="433" rx="22" ry="23" fill="#0b0d12" /></g>
+        </g></g>
+        <path class="mouth" d={pose === 'lost' ? 'M978 527Q990 515 1003 524T1028 520' : 'M978 520C990 530 1008 530 1020 518'} fill="none" stroke="#06223d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+      </g></g>
+    </g></g>
+
+    {pose !== 'peek' && !both && pose !== 'search' && (
+      <g class="arm-r">
+        {pose === 'mail' && <g class="held"><use href={`#${id}env`} transform="translate(1366 556) rotate(8)" /></g>}
+        {pose === 'calendar' && <path d={FINGER} fill="#3b9cf4" />}
+        <path d={mitt ? MITT : ARM_R} fill={use('ab')} mask={use('ma')} />
+        {!mitt && <><ellipse cx="1276" cy="607" rx="22" ry="19" fill="#53aef9" /><ellipse cx="1271" cy="600" rx="11" ry="8" fill="#a9dcfd" opacity=".7" /></>}
+        {mitt && <ellipse cx="1312" cy="598" rx="46" ry="20" transform="rotate(-14 1312 598)" fill={use('shine')} />}
+      </g>
     )}
     {pose === 'search' && (
-      <g class="looking"><path class="arm" d="M188 188Q216 192 228 172" /><path class="handle" d="M229 176l8-22" /><circle class="glass" cx="246" cy="128" r="26" /><path class="shine" d="M232 122q3-9 12-11" /></g>
+      <g class="arm-r">
+        <path d="M1318 590L1296 520" stroke="#22306a" stroke-width="30" stroke-linecap="round" />
+        <circle cx="1270" cy="432" r="82" fill="#dff3ff" opacity=".16" /><circle cx="1270" cy="432" r="82" fill="none" stroke="#22306a" stroke-width="22" />
+        <path d="M1216 412Q1226 380 1258 374" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".85" />
+        <path d={ARM_R} fill={use('ab')} mask={use('ma')} /><ellipse cx="1290" cy="607" rx="24" ry="20" fill="#53aef9" />
+      </g>
     )}
-    {pose === 'calendar' && (
-      <g class="holding"><rect class="paper" x="106" y="184" width="88" height="66" rx="11" /><path class="top" d="M106 203v-8a11 11 0 0 1 11-11h66a11 11 0 0 1 11 11v8z" /><g class="days"><circle cx="126" cy="217" r="4.5" /><circle cx="142" cy="217" r="4.5" /><circle cx="158" cy="217" r="4.5" /><circle cx="174" cy="217" r="4.5" /><circle cx="126" cy="235" r="4.5" /><circle cx="142" cy="235" r="4.5" /><circle class="today" cx="158" cy="235" r="7" /></g></g>
+    {both && (
+      <g class="holding">
+        {pose === 'phone' && (
+          <g>
+            <rect x="904" y="712" width="152" height="224" rx="30" fill="#10172e" />
+            <g clip-path={use('ph')}><g class="slides">{['#ffb2a3', '#62aafa', '#fad678', '#ffb2a3'].map((color, i) => <g transform={`translate(${i * 124} 0)`}><rect x="918" y="726" width="125" height="196" fill={color} /><rect x="934" y="746" width="92" height="84" rx="14" fill="#fff" opacity=".75" /><path d="M940 858H1018M940 884H990" stroke="#10172e" stroke-width="12" stroke-linecap="round" opacity=".75" /></g>)}</g></g>
+          </g>
+        )}
+        {pose === 'lock' && (
+          <g>
+            <path class="shackle" d="M930 800V762A50 50 0 0 1 1030 762V800" fill="none" stroke="#8d9db3" stroke-width="26" />
+            <rect x="892" y="788" width="176" height="142" rx="36" fill="#ffc83d" /><path d="M892 824A36 36 0 0 1 928 788H1032A36 36 0 0 1 1068 824Z" fill="#ffdc7d" />
+            <circle cx="980" cy="848" r="17" fill="#22306a" /><path d="M980 850V886" stroke="#22306a" stroke-width="15" stroke-linecap="round" />
+          </g>
+        )}
+        <g class="grip-l"><path d="M812 632C770 672 772 770 822 822C850 850 890 858 912 842Q930 824 908 806C872 794 852 740 856 690Z" fill={use('bw')} stroke="#4f93bd" stroke-opacity=".45" stroke-width="5" /><ellipse cx="908" cy="812" rx="21" ry="15" fill="#d3f0fa" /></g>
+        <g class="grip-r"><path d="M1152 632C1196 672 1192 770 1140 824C1112 850 1070 858 1050 842Q1032 824 1054 806C1090 794 1108 740 1104 690Z" fill={use('bb')} stroke="#0f56a8" stroke-opacity=".5" stroke-width="5" /><ellipse cx="1054" cy="812" rx="21" ry="15" fill="#5cb3fa" /></g>
+      </g>
     )}
-    {pose === 'phone' && (
-      <g class="holding"><rect class="case" x="126" y="178" width="48" height="76" rx="11" /><g class="swipe"><rect class="s1" x="131" y="184" width="38" height="64" rx="6" /><rect class="s2" x="131" y="184" width="38" height="64" rx="6" /><rect class="s3" x="131" y="184" width="38" height="64" rx="6" /></g></g>
-    )}
-    {pose === 'lock' && (
-      <g class="holding"><path class="shackle" d="M134 200v-12a16 16 0 0 1 32 0v12" /><rect class="top" x="120" y="198" width="60" height="48" rx="13" /><path class="keyhole" d="M150 217v12" /></g>
-    )}
-    {holds && <><path class="arm" d="M112 188Q90 206 116 220" /><path class="arm" d="M188 188Q210 206 184 220" /></>}
-  </g>
+  </g></g>
+  {pose === 'peek' && <g><rect class="tap-l" x="622" y="488" width="104" height="120" rx="46" fill="#bfe5f5" stroke="#74b0d2" stroke-width="5" /><rect class="tap" x="1236" y="488" width="104" height="120" rx="46" fill="#2c8fee" stroke="#1464be" stroke-width="5" /></g>}
+
   {pose === 'mail' && (
     <>
-      <g class="bubble"><path d="M22 58h50a15 15 0 0 1 15 15v18a15 15 0 0 1-15 15H62l-4 14-13-14H22A15 15 0 0 1 7 91V73a15 15 0 0 1 15-15Z" /><circle cx="31" cy="82" r="4.6" /><circle cx="47" cy="82" r="4.6" /><circle cx="63" cy="82" r="4.6" /></g>
-      <g class="plane"><path d="M-17 2 17-13 5 15-3 6Z" /><path class="fold" d="M-3 6 17-13" /></g>
+      <defs><g id={`${id}env`}><rect x="-76" y="-52" width="152" height="104" rx="15" fill="#fff" stroke="#22306a" stroke-width="8" /><path d="M-70-42L-9 8Q0 15 9 8L70-42" fill="none" stroke="#22306a" stroke-width="8" stroke-linejoin="round" /><circle cx="0" cy="12" r="15" fill="#ff5b50" /></g></defs>
+      <path class="trail" d="M1330 500C1400 440 1430 330 1452 190" pathLength="100" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" />
+      <g class="flying"><use href={`#${id}env`} /></g>
+      <g class="sent"><circle cx="1400" cy="300" r="62" fill="#fff" /><circle cx="1400" cy="300" r="48" fill="#05aa57" /><path d="M1378 301L1394 317L1424 285" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" /></g>
     </>
   )}
-  {pose === 'lost' && <g class="marks"><path d="M42 74q1-15 15-14 14 2 12 14-2 8-11 11v7M58 104v.1" /><path d="M236 64q1-13 13-12 12 2 10 12-2 7-9 9v6M250 90v.1" /></g>}
-  {pose === 'phone' && <g class="hearts">{[238, 262, 222].map((x, i) => <path style={`--i:${i};--x:${x}px`} d="M0 5C-14-5-8-15 0-8 8-15 14-5 0 5Z" />)}</g>}
+  {pose === 'lost' && <g class="marks" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"><path d="M548 178Q552 126 600 128Q648 134 642 182Q634 214 600 222V248M600 300V301" /><path d="M1352 150Q1356 106 1398 108Q1440 114 1434 156Q1427 184 1398 191V214M1398 262V263" /></g>}
+  {pose === 'phone' && <g class="hearts">{[1330, 1410, 1270].map((x, i) => <path style={`--i:${i};--x:${x}px`} d={HEART} fill="#ff5d73" />)}</g>}
+  {pose === 'lock' && <g class="sparks" fill="none" stroke="#ffc83d" stroke-width="16" stroke-linecap="round"><path d="M1098 742L1136 712M1112 790H1160M862 742L824 712M848 790H800" /></g>}
 </svg>
 
 <script>
-  // The eyes follow the mouse, and a click makes the buddy jump.
+  // The eyes and the head follow the mouse, and a click makes the buddy jump.
   const buddies = [...document.querySelectorAll<SVGSVGElement>('.buddy')];
   if (buddies.length) {
+    // A buddy that is not on the screen rests, which saves battery.
+    const seen = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) target.classList.toggle('away', !isIntersecting);
+    }, { rootMargin: '80px' });
+    for (const buddy of buddies) seen.observe(buddy);
+
     if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
       let waiting = false;
       addEventListener('pointermove', ({ clientX, clientY }) => {
@@ -74,13 +151,14 @@ const holds = ['calendar', 'phone', 'lock'].includes(pose);
         requestAnimationFrame(() => {
           waiting = false;
           for (const buddy of buddies) {
+            if (buddy.classList.contains('away')) continue;
             const box = buddy.getBoundingClientRect();
-            if (box.bottom < 0 || box.top > innerHeight) continue;
             const x = clientX - box.left - box.width / 2;
             const y = clientY - box.top - box.height * 0.4;
             const far = Math.hypot(x, y) || 1;
-            const reach = Math.min(9, far / 18);
-            buddy.style.setProperty('--look', `${((x / far) * reach).toFixed(1)}px, ${((y / far) * reach).toFixed(1)}px`);
+            const reach = Math.min(1, far / 220);
+            buddy.style.setProperty('--lx', ((x / far) * reach).toFixed(2));
+            buddy.style.setProperty('--ly', ((y / far) * reach).toFixed(2));
           }
         });
       }, { passive: true });

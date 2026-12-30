@@ -43,8 +43,9 @@ them while it is built, so visitors never contact Sanity.
 - `src/styles/global.css`: colors (light and dark), type, cards
 - `src/lib/typo.ts`: sends the "Report a typo" form to Web3Forms. Only shown when the panel has a
   key (Instellingen, `formKey`, public by design); otherwise the button opens an email
-- `src/components/Buddy.astro` + `src/styles/buddy.css`: our own mascot, with a pose per page. Keep it
-  original: never copy Apple's Finder character
+- `src/components/Buddy.astro` + `src/styles/buddy.css`: the little blue and white helper, with a pose per
+  page. The owner wants it to match his photos (no glasses), so do not change its shape or colors unasked.
+  Decoration only, never the logo or the favicon
 - `src/styles/motion.css`: all color movement and animation. Only move transform and opacity, and never
   hide content that waits for an animation
 - `src/components/SearchBox.astro` + `src/lib/search.ts`: live search, used by the window and by /search
