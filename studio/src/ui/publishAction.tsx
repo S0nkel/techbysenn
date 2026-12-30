@@ -104,7 +104,7 @@ export const PublishAction: DocumentActionComponent = (props) => {
           {dialog && !blocked && (
             <Text>
               {later
-                ? `Dit komt online op ${new Date(dialog.publishAt!).toLocaleString('nl-BE', {timeZone, dateStyle: 'full', timeStyle: 'short'})}, binnen ongeveer een uur na dat tijdstip.`
+                ? `Dit komt online op ${new Date(dialog.publishAt!).toLocaleString('nl-BE', {timeZone, dateStyle: 'full', timeStyle: 'short'})}, of kort daarna.`
                 : 'Dit staat over enkele minuten op je website.'}
             </Text>
           )}

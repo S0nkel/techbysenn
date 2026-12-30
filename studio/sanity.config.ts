@@ -1,6 +1,5 @@
 import {nlNLLocale} from '@sanity/locale-nl-nl'
 import {defineConfig} from 'sanity'
-import {defineLocaleResourceBundle} from 'sanity/i18n'
 import {structureTool} from 'sanity/structure'
 import {dataset, projectId} from './src/env'
 import {article} from './src/schema/article'
@@ -8,12 +7,7 @@ import {articleBody, plainText} from './src/schema/blocks'
 import {event, homepage, page, settings} from './src/schema/other'
 import {documentNode, SINGLE_TYPES, structure} from './src/structure'
 import {PublishAction} from './src/ui/publishAction'
-
-const ownWords = defineLocaleResourceBundle({
-  locale: 'nl-NL',
-  namespace: 'structure',
-  resources: {'action.unpublish.label': 'Offline halen'},
-})
+import {UnpublishAction} from './src/ui/unpublishAction'
 
 export default defineConfig({
   name: 'techbysenn',
@@ -21,7 +15,6 @@ export default defineConfig({
   projectId,
   dataset,
   plugins: [structureTool({title: 'Beheer', structure, defaultDocumentNode: documentNode}), nlNLLocale()],
-  i18n: {bundles: [ownWords]},
   schema: {types: [article, event, page, homepage, settings, articleBody, plainText]},
   document: {
     // Alleen een nieuw artikel of kalenderitem: de rest bestaat al.
@@ -33,7 +26,9 @@ export default defineConfig({
             ? action === 'publish' || action === 'discardChanges' || action === 'restore'
             : action !== 'schedule',
         )
-        .map((action) => (action.action === 'publish' ? PublishAction : action)),
+        .map((action) =>
+          action.action === 'publish' ? PublishAction : action.action === 'unpublish' ? UnpublishAction : action,
+        ),
     comments: {enabled: false},
   },
   // Onderdelen die je niet nodig hebt of die bij een betaald plan horen.

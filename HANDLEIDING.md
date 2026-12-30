@@ -29,7 +29,7 @@ Goed om te weten: een ingepland artikel is al gepubliceerd in Sanity. Je website
 
 ## Een fout verbeteren
 
-Open het artikel, verbeter het en klik op **Wijzigingen publiceren**. Er komt dan een datum "Updated" bij, behalve op de dag zelf. Verander je de link, dan stuurt de oude link vanzelf door.
+Open het artikel, verbeter het en klik op **Wijzigingen publiceren**. Vanaf de dag erna komt er een datum "Updated" bij. Verander je de link, dan stuurt de oude link vanzelf door.
 
 ## Offline halen of verwijderen
 
