@@ -88,7 +88,7 @@ export function Preview({document: {displayed}, documentId}: {document: {display
             ref={frame}
             title="Voorbeeld van je artikel"
             src={`${siteUrl}/preview`}
-            style={{width, height: room.height / scale || '100%', border: 0, transform: `scale(${scale})`, transformOrigin: '0 0', background: '#fff'}}
+            style={{width, maxWidth: 'none', height: room.height / scale || '100%', border: 0, transform: `scale(${scale})`, transformOrigin: '0 0', background: '#fff'}}
           />
         </div>
       </div>
