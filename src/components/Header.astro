@@ -1,0 +1,74 @@
+---
+import { getMenu } from '../lib/articles';
+import { SITE, to, type NavItem } from '../site';
+import ThemeSwitch from './ThemeSwitch.astro';
+
+interface Props { menu?: NavItem[] }
+const { menu = await getMenu() } = Astro.props;
+const here = Astro.url.pathname.replace(/(\.html|\/)$/, '') || '/';
+const current = (href: string) => (here === href ? 'page' : undefined);
+---
+<header class="wrap relative z-20 flex h-20 items-center gap-2">
+  <a href={to("/")} class="mr-auto rounded-lg text-xl font-extrabold tracking-[-0.04em]">{SITE.name}</a>
+
+  {menu.length > 0 && (
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center">
+        {menu.map((item) => (
+          <li>
+            <a href={item.href} aria-current={current(item.href)} class="block rounded-full px-3.5 py-2.5 text-[0.95rem] font-semibold hover:bg-surface aria-[current=page]:bg-surface">
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+
+  <a href={SITE.tiktok} rel="noopener" class="hidden h-11 items-center rounded-full bg-ink px-5 text-[0.95rem] font-semibold text-page sm:inline-flex lg:ml-2">
+    Follow on TikTok
+  </a>
+  <a href={to('/search')} aria-label="Search" class="grid size-11 place-items-center rounded-full bg-surface">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+  </a>
+  <ThemeSwitch />
+
+  {menu.length > 0 && (
+    <details id="menu" class="lg:hidden">
+      <summary class="flex h-11 cursor-pointer list-none items-center rounded-full bg-surface px-5 text-[0.95rem] font-semibold [&::-webkit-details-marker]:hidden">
+        Menu
+      </summary>
+      <nav aria-label="Main" class="absolute inset-x-0 top-full px-[clamp(1rem,4vw,2.5rem)]">
+        <ul class="rounded-card bg-surface p-3 shadow-[0_24px_60px_rgb(0_0_0/0.22)]">
+          {menu.map((item) => (
+            <li>
+              <a href={item.href} aria-current={current(item.href)} class="display block rounded-3xl px-4 py-3 text-[2rem] hover:bg-raised aria-[current=page]:bg-raised">
+                {item.label}
+              </a>
+            </li>
+          ))}
+          <li class="sm:hidden">
+            <a href={SITE.tiktok} rel="noopener" class="block rounded-3xl px-4 py-4 text-lg font-semibold text-soft">Follow on TikTok</a>
+          </li>
+        </ul>
+      </nav>
+    </details>
+  )}
+</header>
+
+<script>
+  // The menu opens and closes without JavaScript. This adds Escape and clicking away.
+  const menu = document.querySelector<HTMLDetailsElement>('#menu');
+  if (menu) {
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+    document.addEventListener('click', (event) => {
+      const target = event.target as Element;
+      if (!menu.contains(target) || target.closest('a')) menu.open = false;
+    });
+  }
+</script>

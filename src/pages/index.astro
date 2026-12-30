@@ -1,0 +1,39 @@
+---
+import ArticleCard from '../components/ArticleCard.astro';
+import ArrowButton from '../components/ArrowButton.astro';
+import Event from '../components/Event.astro';
+import Stories from '../components/Stories.astro';
+import TikTokCard from '../components/TikTokCard.astro';
+import Base from '../layouts/Base.astro';
+import { getArticles } from '../lib/articles';
+import { getUpcomingEvents } from '../lib/events';
+import { to } from '../site';
+
+const articles = await getArticles();
+const [featured, ...rest] = articles;
+const picks = rest.filter((article) => article.data.editorsPick).slice(0, 2);
+const latest = rest.filter((article) => !picks.includes(article)).slice(0, 24);
+const [event] = getUpcomingEvents();
+---
+<Base>
+  <div class="wrap grid gap-20 lg:gap-28">
+    {featured ? <ArticleCard article={featured} featured /> : <TikTokCard heading="h1" />}
+    {picks.length > 0 && (
+      <section>
+        <h2 class="display display-lg mb-6">Editor’s picks</h2>
+        <div class="mosaic">{picks.map((article) => <ArticleCard article={article} />)}</div>
+      </section>
+    )}
+    {latest.length > 0 && <Stories articles={latest} heading="Latest" />}
+    {event && (
+      <section data-event-block>
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-5">
+          <h2 class="display display-lg">Next up</h2>
+          <ArrowButton href={to('/calendar')}>Full calendar</ArrowButton>
+        </div>
+        <Event event={event} heading="h3" />
+      </section>
+    )}
+    {featured && <TikTokCard />}
+  </div>
+</Base>

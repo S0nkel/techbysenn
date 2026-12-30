@@ -1,0 +1,50 @@
+[
+  {
+    "title": "iOS 27.4",
+    "when": "Feb or Mar 2027",
+    "from": "2027-02-01",
+    "until": "2027-03-31",
+    "status": "expected",
+    "note": "Bloomberg's Mark Gurman links iOS 27.4 and macOS 27.4 to a first round of product launches. Apple has not given a date.",
+    "source": {
+      "name": "Macworld",
+      "url": "https://www.macworld.com/article/672537/when-is-apples-next-event.html"
+    }
+  },
+  {
+    "title": "iPhone 18 and more",
+    "when": "Feb or Mar 2027",
+    "from": "2027-02-01",
+    "until": "2027-03-31",
+    "status": "expected",
+    "note": "Reported for this window: iPhone 18, iPhone 18e, a new entry-level iPad, an M6 MacBook Air and a second MacBook Neo.",
+    "source": {
+      "name": "Macworld",
+      "url": "https://www.macworld.com/article/672537/when-is-apples-next-event.html"
+    }
+  },
+  {
+    "title": "iPhone Air 2 and new iPads",
+    "when": "Spring 2027",
+    "from": "2027-04-01",
+    "until": "2027-06-30",
+    "status": "expected",
+    "note": "A second round is reported for later in the first half of 2027, with the iPhone Air 2, an M5 iPad Air and an M6 iPad Pro.",
+    "source": {
+      "name": "Macworld",
+      "url": "https://www.macworld.com/article/672537/when-is-apples-next-event.html"
+    }
+  },
+  {
+    "title": "WWDC 2027",
+    "when": "June 7, 2027",
+    "from": "2027-06-07",
+    "until": "2027-06-11",
+    "status": "expected",
+    "note": "Apple's developer event is usually in early June. June 7 is Macworld's prediction, not a date from Apple.",
+    "source": {
+      "name": "Macworld",
+      "url": "https://www.macworld.com/article/672537/when-is-apples-next-event.html"
+    }
+  }
+]

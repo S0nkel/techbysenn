@@ -1,0 +1,29 @@
+---
+import { getMenu } from '../lib/articles';
+import { SITE, to } from '../site';
+import ArrowButton from './ArrowButton.astro';
+
+const links = [
+  ...(await getMenu()),
+  { label: 'About', href: to('/about') },
+  { label: 'Contact', href: to('/contact') },
+  { label: 'Privacy', href: to('/privacy') },
+  { label: 'RSS', href: to('/rss.xml') },
+];
+---
+<footer class="mt-24 bg-surface">
+  <div class="wrap flex flex-col gap-10 py-14">
+    <div class="flex flex-wrap items-center justify-between gap-6">
+      <p class="display text-[2rem]">{SITE.name}</p>
+      <ArrowButton href={SITE.tiktok} external>Follow on TikTok</ArrowButton>
+    </div>
+    <nav aria-label="Footer">
+        <ul class="flex flex-wrap gap-x-7 gap-y-1">
+          {links.map((item) => (
+            <li><a href={item.href} class="block py-2 font-semibold hover:underline">{item.label}</a></li>
+          ))}
+        </ul>
+    </nav>
+    <p class="max-w-prose text-sm leading-relaxed text-soft">{SITE.disclaimer}</p>
+  </div>
+</footer>

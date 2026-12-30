@@ -1,0 +1,19 @@
+---
+import { SITE } from '../site';
+import ArrowButton from './ArrowButton.astro';
+interface Props { heading?: 'h1' | 'h2'; href?: string; title?: string; text?: string }
+const {
+  heading: Heading = 'h2',
+  href = SITE.tiktok,
+  title = 'Swipe the short version',
+  text = 'I post photo slideshows about iPhone, iOS and other Apple news on TikTok.',
+} = Astro.props;
+---
+<section data-accent="mint" class="surface flex min-h-80 flex-col justify-between gap-10 p-6 sm:p-10">
+  <div>
+    <p class="font-semibold">{SITE.handle}</p>
+    <Heading class="display display-lg mt-4 max-w-[12ch]">{title}</Heading>
+    <p class="mt-5 max-w-[30rem] text-lg leading-snug font-medium">{text}</p>
+  </div>
+  <div class="max-w-md"><ArrowButton href={href} external wide>Open TikTok</ArrowButton></div>
+</section>

@@ -1,0 +1,17 @@
+---
+import Text from '../layouts/Text.astro';
+import { SITE, to } from '../site';
+---
+<Text title="About" heading="About TechBySenn" description="What TechBySenn is and how the stories are made.">
+  <p>TechBySenn is an independent page about Apple. On <a href={SITE.tiktok} rel="noopener">TikTok</a> I post short photo slideshows about iPhone, iOS and other Apple news. This site is where you can read the full story afterwards.</p>
+  <h2>How it works</h2>
+  <ul>
+    <li><strong>Every story lists its sources.</strong> You can always check where something comes from.</li>
+    <li><strong>Rumors are marked as rumors.</strong> If Apple has not confirmed it, the story says so at the top.</li>
+    <li><strong>Changes are visible.</strong> When a story is updated later, the date of the update is shown.</li>
+  </ul>
+  <h2>Spotted a mistake?</h2>
+  <p>Please tell me, so I can fix it. You can find my email address on the <a href={to('/contact')}>contact page</a>.</p>
+  <h2>Not Apple</h2>
+  <p>{SITE.disclaimer} Apple product names belong to Apple.</p>
+</Text>

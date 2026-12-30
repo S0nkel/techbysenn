@@ -1,0 +1,189 @@
+@import 'tailwindcss';
+
+/* Inter, self-hosted. Only the Latin files are loaded. */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Same proportions as Inter, so text does not jump when the font arrives. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+  size-adjust: 107.12%;
+}
+
+@theme {
+  --font-sans: 'Inter Variable', 'Inter Fallback', Arial, sans-serif;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --radius-card: clamp(1.75rem, 4vw, 2.75rem);
+  --color-go: #05aa57;
+}
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+}
+
+/* ---------- Colors ---------- */
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --surface: #f4f4f5;
+  --raised: #ffffff;
+  --ink: #0b0b0c;
+  --soft: #56565c;
+  --line: #e3e3e6;
+  /* Almost white, with a hint of the accent so the card keeps its edge. */
+  --card-base: #ffffff;
+
+  --coral: #ffb2a3;
+  --blue: #62aafa;
+  --mint: #8cd6aa;
+  --purple: #beaafa;
+  --yellow: #fad678;
+}
+/* Dark mode has its own deep version of each color. The same list is used
+   twice: once for the device setting and once for the switch on the site. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --page: #0b0b0c;
+    --surface: #18181a;
+    --raised: #2a2a2d;
+    --ink: #f6f6f7;
+    --soft: #b4b4bb;
+    --line: #303034;
+    --card-base: #161617;
+    --coral: #8a3b2c;
+    --blue: #1b4f8c;
+    --mint: #1f6540;
+    --purple: #513c96;
+    --yellow: #775609;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #0b0b0c;
+  --surface: #18181a;
+  --raised: #2a2a2d;
+  --ink: #f6f6f7;
+  --soft: #b4b4bb;
+  --line: #303034;
+  --card-base: #161617;
+  --coral: #8a3b2c;
+  --blue: #1b4f8c;
+  --mint: #1f6540;
+  --purple: #513c96;
+  --yellow: #775609;
+}
+
+[data-accent='coral'] { --accent: var(--coral); }
+[data-accent='blue'] { --accent: var(--blue); }
+[data-accent='mint'] { --accent: var(--mint); }
+[data-accent='purple'] { --accent: var(--purple); }
+[data-accent='yellow'] { --accent: var(--yellow); }
+
+/* ---------- Basics ---------- */
+@layer base {
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+    font-optical-sizing: auto;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  h1, h2, h3, p, li { overflow-wrap: break-word; }
+  [hidden] { display: none !important; }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 82rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 2.5rem);
+  }
+  /* Cards in pairs of a wide and a narrow one, switching sides each row. */
+  .mosaic {
+    display: grid;
+    gap: clamp(1rem, 1.6vw, 1.25rem);
+  }
+  @media (width >= 48rem) {
+    .mosaic { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .mosaic > * { grid-column: span 6; }
+    .mosaic > :nth-child(4n + 1 of article:not([hidden])),
+    .mosaic > :nth-child(4n + 4 of article:not([hidden])) { grid-column: span 7; }
+    .mosaic > :nth-child(4n + 2 of article:not([hidden])),
+    .mosaic > :nth-child(4n + 3 of article:not([hidden])) { grid-column: span 5; }
+    .mosaic > :nth-child(odd of article:not([hidden])):nth-last-child(1 of article:not([hidden])) { grid-column: 1 / -1; }
+  }
+
+  /* The whole card is clickable, the link itself is only the title. */
+  .card-link::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius-card); }
+  .card-link:focus-visible { outline: none; }
+  .card-link:focus-visible::after { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  /* Running text: articles, About, Contact and Privacy. */
+  .prose {
+    max-width: 42rem;
+    font-size: clamp(1.125rem, 1.4vw, 1.25rem);
+    line-height: 1.65;
+  }
+  .prose > * + * { margin-top: 1.25em; }
+  .prose h2 { font-size: 1.9em; font-weight: 800; letter-spacing: -0.04em; line-height: 1.08; margin-top: 1.7em; }
+  .prose h3 { font-size: 1.3em; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; margin-top: 1.6em; }
+  .prose h2 + *, .prose h3 + * { margin-top: 0.7em; }
+  .prose a { font-weight: 600; text-decoration: underline; text-underline-offset: 0.18em; text-decoration-color: var(--color-go); text-decoration-thickness: 2px; }
+  .prose ul, .prose ol { padding-left: 1.4em; }
+  .prose ul { list-style: disc; }
+  .prose ol { list-style: decimal; }
+  .prose li + li { margin-top: 0.5em; }
+  .prose li::marker { font-weight: 700; }
+  .prose strong { font-weight: 700; }
+  .prose blockquote { border-left: 4px solid var(--color-go); padding-left: 1.1em; font-weight: 600; }
+  .prose img { height: auto; border-radius: 1.5rem; }
+  .prose mark, mark { background: color-mix(in srgb, var(--color-go) 28%, transparent); color: inherit; border-radius: 0.2em; }
+
+  .display {
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.96;
+  }
+  .display-xl { font-size: clamp(3.4rem, 11.5vw, 9rem); }
+  .display-lg { font-size: clamp(2.5rem, 6vw, 4.75rem); }
+  .display-md { font-size: clamp(2rem, 3.6vw, 3rem); }
+
+  /* The TechBySenn surface: accent color on top, almost white at the bottom. */
+  .surface {
+    --card-end: color-mix(in srgb, var(--accent) 14%, var(--card-base));
+    background: linear-gradient(180deg, var(--accent) 0%, var(--card-end) 100%);
+    border-radius: var(--radius-card);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Without JavaScript the dark mode switch cannot work, so it is not shown. */
+html:not(.has-theme-script) .needs-script { display: none; }

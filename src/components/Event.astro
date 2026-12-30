@@ -1,0 +1,28 @@
+---
+import type { AppleEvent } from '../lib/events';
+interface Props { event: AppleEvent; heading?: 'h2' | 'h3'; class?: string }
+const { event, heading: Heading = 'h2', class: extra } = Astro.props;
+---
+<article data-until={event.until} class:list={['flex flex-col rounded-card bg-surface p-6 sm:p-8', extra]}>
+  <p class="flex flex-wrap items-center gap-3 font-semibold">
+    {event.when}
+    <span class:list={['rounded-full px-3 py-1 text-sm', event.status === 'confirmed' ? 'bg-ink text-page' : 'bg-raised text-ink']}>
+      {event.status === 'confirmed' ? 'Confirmed' : 'Expected'}
+    </span>
+  </p>
+  <Heading class="display display-md mt-4">{event.title}</Heading>
+  {event.note && <p class="mt-4 max-w-[36rem] text-lg leading-snug">{event.note}</p>}
+  <p class="mt-auto pt-6 text-soft">Source: <a href={event.source.url} rel="noopener" class="font-semibold underline underline-offset-4">{event.source.name}</a></p>
+</article>
+
+<script>
+  // The site is rebuilt every night. This also hides an event that ended since then.
+  const today = new Date().toISOString().slice(0, 10);
+  for (const event of document.querySelectorAll<HTMLElement>('[data-until]')) {
+    if (event.dataset.until! < today) (event.closest('[data-event-block]') ?? event).remove();
+  }
+  const list = document.querySelector('[data-event-list]');
+  if (list && !list.querySelector('[data-until]')) {
+    document.querySelector<HTMLElement>('[data-no-events]')!.hidden = false;
+  }
+</script>

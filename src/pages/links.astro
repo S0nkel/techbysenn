@@ -1,0 +1,30 @@
+---
+import ArrowButton from '../components/ArrowButton.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import StoryList from '../components/StoryList.astro';
+import Base from '../layouts/Base.astro';
+import { getArticles } from '../lib/articles';
+import { SITE, to } from '../site';
+const [newest, ...rest] = await getArticles();
+---
+<Base title="Links" description="The newest stories from TechBySenn, all in one place." bare>
+  <div class="mx-auto grid w-full max-w-xl gap-8 px-4 py-8">
+    <header class="text-center">
+      {newest ? <p class="text-2xl font-extrabold tracking-[-0.04em]">{SITE.name}</p> : <h1 class="display display-lg">{SITE.name}</h1>}
+      <p class="mt-1 font-medium text-soft">Apple news in plain English</p>
+    </header>
+    {newest && <h1 class="sr-only">Newest stories</h1>}
+    {newest && <ArticleCard article={newest} heading="h2" />}
+    {rest.length > 0 && (
+      <section>
+        <h2 class="mb-4 text-2xl font-extrabold tracking-[-0.04em]">More stories</h2>
+        <StoryList articles={rest.slice(0, 5)} />
+      </section>
+    )}
+    <div class="grid gap-3">
+      <ArrowButton href={SITE.tiktok} external wide>TikTok {SITE.handle}</ArrowButton>
+      <ArrowButton href={to('/')} wide>Visit the website</ArrowButton>
+    </div>
+    <p class="text-center text-sm text-soft">{SITE.disclaimer}</p>
+  </div>
+</Base>

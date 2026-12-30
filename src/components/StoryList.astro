@@ -1,0 +1,19 @@
+---
+import { articleUrl, formatDate, type Article } from '../lib/articles';
+import Arrow from './Arrow.astro';
+/** A compact list of stories, one colored row each. */
+interface Props { articles: Article[] }
+---
+<ul class="grid gap-3">
+  {Astro.props.articles.map((article) => (
+    <li data-accent={article.data.accent} class="surface">
+      <a href={articleUrl(article)} class="flex items-center gap-4 rounded-card p-5 sm:p-6">
+        <span class="min-w-0 flex-1">
+          <span class="block text-xl leading-tight font-extrabold tracking-[-0.03em] sm:text-2xl">{article.data.title}</span>
+          <span class="mt-1.5 block text-[0.95rem] font-medium">{article.data.type} · {formatDate(article.data.date)}{article.data.draft && ' · Draft'}</span>
+        </span>
+        <Arrow />
+      </a>
+    </li>
+  ))}
+</ul>

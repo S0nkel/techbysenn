@@ -1,0 +1,16 @@
+---
+import Event from '../components/Event.astro';
+import Base from '../layouts/Base.astro';
+import { getUpcomingEvents } from '../lib/events';
+const events = getUpcomingEvents();
+---
+<Base title="Apple calendar" description="Upcoming Apple events and releases, with the source for each date." noindex={events.length === 0}>
+  <div class="wrap pt-6" data-pagefind-body>
+    <h1 class="display display-xl">Calendar</h1>
+    <p class="mt-7 max-w-[36rem] text-xl leading-snug font-medium">
+      Upcoming Apple events and releases. “Confirmed” means Apple announced the date. “Expected” means it comes from a report or a prediction.
+    </p>
+    <div class="mosaic mt-12" data-event-list>{events.map((event) => <Event event={event} />)}</div>
+    <p data-no-events hidden={events.length > 0} class="text-xl font-semibold">There are no upcoming dates right now.</p>
+  </div>
+</Base>

@@ -1,0 +1,11 @@
+---
+import ArrowButton from '../components/ArrowButton.astro';
+import Text from '../layouts/Text.astro';
+import { SITE } from '../site';
+---
+<Text title="Contact" heading="Say hello" description="How to reach TechBySenn by email.">
+  <p>Found a mistake, have a tip or a question about a story? Send me an email.</p>
+  <p class="not-prose"><ArrowButton href={`mailto:${SITE.email}`}>{SITE.email}</ArrowButton></p>
+  <p>Writing about a mistake? Add the link to the story and, if you can, a source. That makes it quicker to check.</p>
+  <p>For help with your own Apple device or account, please contact Apple directly.</p>
+</Text>

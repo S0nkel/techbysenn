@@ -1,0 +1,9 @@
+---
+import { to } from '../site';
+import Arrow from './Arrow.astro';
+---
+<form action={to('/search')} method="get" role="search" class="flex max-w-2xl items-center gap-2 rounded-full bg-surface p-2 pl-6 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-ink">
+  <label for="q" class="sr-only">Search stories</label>
+  <input id="q" name="q" type="search" autocomplete="off" placeholder="Search stories" class="h-12 min-w-0 flex-1 bg-transparent text-lg font-semibold outline-none placeholder:text-soft" />
+  <button type="submit" aria-label="Search" class="cursor-pointer rounded-full"><Arrow class="size-12" /></button>
+</form>

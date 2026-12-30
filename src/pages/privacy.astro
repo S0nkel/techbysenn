@@ -1,0 +1,18 @@
+---
+import Text from '../layouts/Text.astro';
+import { SITE } from '../site';
+---
+<Text title="Privacy" heading="Privacy, kept simple" description="What this site stores, what the host records and what happens when you click away.">
+  <p>This site has no accounts, no ads, no cookies and no trackers. I don't count visits and I can't see who reads what.</p>
+  <h2>What stays on your device</h2>
+  <p>If you use the dark mode switch, your browser remembers that choice. It is stored only on your device and is never sent to me. Clearing your browser data for this site removes it.</p>
+  <h2>Search</h2>
+  <p>Search runs inside your browser. What you type in the search field is not sent to a search service. When you search from another page, your words do appear in the address of the search page.</p>
+  <h2>What the host records</h2>
+  <p>This site is hosted on GitHub Pages. GitHub logs and stores the IP address of visitors for security purposes. You can read more in the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub privacy statement</a>.</p>
+  <h2>Links to other sites</h2>
+  <p>TikTok is never loaded inside this site. You only go there when you click a link. From then on, the privacy rules of that site apply, just like with any other link to another website.</p>
+  <h2>When you email me</h2>
+  <p>If you write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>, I receive your email address and your message. That mailbox is run by Gmail, a Google service. You can ask me to delete your message.</p>
+  <p>Last changed on December 30, 2026.</p>
+</Text>
