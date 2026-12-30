@@ -116,14 +116,6 @@ export const article = defineType({
 
     // ---------- Instellingen
     defineField({
-      name: 'author',
-      title: 'Auteur',
-      description: 'Leeg betekent: TechBySenn. Nieuwe auteurs maak je bij Instellingen, Auteurs. Publiceer eerst de auteur en dan het artikel.',
-      type: 'reference',
-      group: 'settings',
-      to: [{type: 'author'}],
-    }),
-    defineField({
       name: 'slug',
       title: 'Link',
       description: 'Klik op de knop om de link uit de titel te maken. Verander je ze na publicatie, dan stuurt de oude link vanzelf door.',

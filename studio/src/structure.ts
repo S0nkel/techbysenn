@@ -7,7 +7,6 @@ import {EarthGlobeIcon} from '@sanity/icons/EarthGlobe'
 import {EditIcon} from '@sanity/icons/Edit'
 import {EyeOpenIcon} from '@sanity/icons/EyeOpen'
 import {HomeIcon} from '@sanity/icons/Home'
-import {UsersIcon} from '@sanity/icons/Users'
 import {StackIcon} from '@sanity/icons/Stack'
 import type {ComponentType} from 'react'
 import type {DefaultDocumentNodeResolver, StructureResolver} from 'sanity/structure'
@@ -78,22 +77,6 @@ export const structure: StructureResolver = (S) => {
         .icon(DocumentIcon)
         .child(S.list().id('paginas').title('Pagina’s').items(PAGES.map((page) => single('page', page.id, page.title, DocumentIcon)))),
       single('homepage', 'homepage', 'Startpagina', HomeIcon),
-      S.listItem()
-        .id('instellingen')
-        .title('Instellingen')
-        .icon(CogIcon)
-        .child(
-          S.list()
-            .id('instellingen')
-            .title('Instellingen')
-            .items([
-              single('settings', 'settings', 'Website', CogIcon),
-              S.listItem()
-                .id('auteurs')
-                .title('Auteurs')
-                .icon(UsersIcon)
-                .child(S.documentTypeList('author').title('Auteurs').defaultOrdering([{field: 'name', direction: 'asc'}])),
-            ]),
-        ),
+      single('settings', 'settings', 'Instellingen', CogIcon),
     ])
 }

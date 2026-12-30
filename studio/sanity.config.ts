@@ -3,7 +3,6 @@ import {defineConfig} from 'sanity'
 import {defineLocaleResourceBundle} from 'sanity/i18n'
 import {structureTool} from 'sanity/structure'
 import {dataset, projectId} from './src/env'
-import {author} from './src/schema/author'
 import {article} from './src/schema/article'
 import {articleBody, plainText} from './src/schema/blocks'
 import {event, homepage, page, settings} from './src/schema/other'
@@ -23,7 +22,7 @@ export default defineConfig({
   dataset,
   plugins: [structureTool({title: 'Beheer', structure, defaultDocumentNode: documentNode}), nlNLLocale()],
   i18n: {bundles: [ownWords]},
-  schema: {types: [article, author, event, page, homepage, settings, articleBody, plainText]},
+  schema: {types: [article, event, page, homepage, settings, articleBody, plainText]},
   document: {
     // Alleen een nieuw artikel of kalenderitem: de rest bestaat al.
     newDocumentOptions: (options) => options.filter(({templateId}) => !SINGLE_TYPES.includes(templateId)),

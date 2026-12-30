@@ -24,16 +24,16 @@ const jsonLd = {
   image: [absolute(shareImage)],
   mainEntityOfPage: url,
   articleSection: data.category,
-  author: data.author.isSite ? publisher : { '@type': 'Person', name: data.author.name, url: data.author.links[0]?.url },
+  author: publisher,
   publisher,
 };
 ---
 <Base title={data.title} description={data.description} image={shareImage} article={{ published: data.date, updated: data.updated }}>
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll('<', '\\u003c')} />
-  <div class="wrap max-w-[53rem]! pt-2">
+  <div class="wrap">
     <article data-pagefind-body set:html={await renderArticle(article, { picture, email: SITE.email, url })} />
     {related.length > 0 && (
-      <section class="mt-16">
+      <section class="mx-auto mt-16 max-w-[48rem]">
         <h2 class="display display-md mb-6">Read also</h2>
         <ReadAlso articles={related} />
       </section>

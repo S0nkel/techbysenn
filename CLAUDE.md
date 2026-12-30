@@ -30,7 +30,7 @@ them while it is built, so visitors never contact Sanity.
 - `src/lib/articles.ts`: `getArticles()` is the only way pages read articles; it
   leaves out drafts and scheduled articles, and stops the build when one is not complete
 - `src/lib/events.ts`: calendar and the notice on top. `src/lib/pages.ts`: text pages
-- `src/lib/render.ts`: the article page as HTML: title, author, cover, blocks, sources,
+- `src/lib/render.ts`: the article page as HTML: title, cover, blocks, sources,
   "Report a typo". The site and the preview (`src/pages/preview.astro`) share it, so
   change the look of an article only here. `src/lib/model.ts` prepares the data
 - `.github/workflows/publish.yml`: rebuilds on a push, when Sanity calls it (webhook) and

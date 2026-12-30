@@ -1,4 +1,4 @@
-import { CATEGORIES, SITE, to, type Category, type NavItem } from '../site';
+import { CATEGORIES, to, type Category, type NavItem } from '../site';
 import { getUpcomingEvents } from './events';
 import { toArticle, type Article } from './model';
 import { content, showDrafts } from './sanity';
@@ -17,7 +17,7 @@ function load(): Article[] {
       let slug = raw.slug;
       for (let n = 2; used.has(slug); n++) slug = `${raw.slug}-${n}`;
       used.add(slug);
-      return toArticle(raw, slug, SITE.name, showDrafts);
+      return toArticle(raw, slug, showDrafts);
     })
     .reverse();
 }

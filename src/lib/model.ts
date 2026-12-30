@@ -27,7 +27,7 @@ const looseRules = rules.extend({
 });
 
 /** Turns what is in Sanity into what a page shows. `loose` accepts an unfinished draft. */
-export function toArticle(raw: RawArticle, slug: string, siteName: string, loose = false) {
+export function toArticle(raw: RawArticle, slug: string, loose = false) {
   const date = new Date(raw.publishAt ?? (loose ? Date.now() : raw._createdAt));
   const parsed = (loose ? looseRules : rules).safeParse(raw);
   if (!parsed.success) throw new Error(`Article "${raw.title ?? slug}" is not complete:\n${z.prettifyError(parsed.error)}`);
@@ -40,7 +40,6 @@ export function toArticle(raw: RawArticle, slug: string, siteName: string, loose
   const slides = (raw.slides ?? []).flatMap((slide, index, all) =>
     toPhoto(slide, slide.alt?.trim() || `Slide ${index + 1} of ${all.length}`) ?? []);
   const updated = raw.updatedAt ? new Date(raw.updatedAt) : undefined;
-  const { author } = raw;
   return {
     /** The last part of the link: /news/<id> */
     id: slug,
@@ -55,15 +54,6 @@ export function toArticle(raw: RawArticle, slug: string, siteName: string, loose
       cover,
       slides: slides.length ? slides : undefined,
       tags: raw.tags ?? [],
-      /** No author chosen: then the site itself is the author. */
-      author: {
-        name: author?.name?.trim() || siteName,
-        isSite: !author?.name?.trim() || author.name.trim() === siteName,
-        role: author?.role?.trim(),
-        bio: author?.bio?.trim(),
-        photo: toPhoto(author?.photo, author?.name),
-        links: (author?.links ?? []).filter((link) => link.label && link.url),
-      },
       tiktokUrl: raw.tiktokUrl,
       imageCredits: [...new Set([raw.cover?.credit, slides.length ? raw.slidesCredit : undefined].filter((c) => c?.trim()))].join('. ') || undefined,
       /** Only in a preview, never online. */

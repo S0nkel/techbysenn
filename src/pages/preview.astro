@@ -3,8 +3,8 @@ import Base from '../layouts/Base.astro';
 import { SITE } from '../site';
 ---
 <Base title="Preview" noindex>
-  <div class="wrap max-w-[53rem]! pt-2">
-    <article id="preview" data-email={SITE.email} data-name={SITE.name}>
+  <div class="wrap">
+    <article id="preview" data-email={SITE.email}>
       <h1 class="display display-lg mt-6">Preview</h1>
       <p class="mt-5 text-xl font-medium">This page is only used by the owner of this site, to look at a story before it goes online. There is nothing to see here.</p>
     </article>
@@ -28,7 +28,7 @@ import { SITE } from '../site';
     window.addEventListener('message', async (event) => {
       if (event.source !== window.parent || !PANELS.includes(event.origin) || event.data?.type !== 'techbysenn:draft') return;
       try {
-        const article = toArticle(clean(event.data.article), 'preview', box.dataset.name!, true);
+        const article = toArticle(clean(event.data.article), 'preview', true);
         box.innerHTML = await renderArticle(article, { picture, email: box.dataset.email!, url: location.href });
         setupGalleries(box);
         setupShare();

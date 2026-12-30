@@ -1,11 +1,10 @@
 /** What we ask Sanity for. The panel uses ARTICLE_FIELDS too, for the preview. */
 export type RawImage = { url?: string; width?: number; height?: number; opaque?: boolean; alt?: string; credit?: string; caption?: string };
 export type Block = { _type: string; _key: string; [field: string]: any };
-export type RawAuthor = { name?: string; role?: string; bio?: string; photo?: RawImage; links?: { label: string; url: string }[] };
 export type RawArticle = {
   _id: string; _createdAt: string; title: string; intro: string; cover?: RawImage; body?: Block[];
   slides?: RawImage[]; slidesCredit?: string; tiktokUrl?: string; slug: string; type: string; category: string;
-  tags?: string[]; accent: string; author?: RawAuthor; previousSlugs?: string[]; sources?: { name: string; url: string }[]; publishAt?: string; updatedAt?: string;
+  tags?: string[]; accent: string; previousSlugs?: string[]; sources?: { name: string; url: string }[]; publishAt?: string; updatedAt?: string;
 };
 export type RawEvent = {
   name: string; startDate: string; endDate: string; dateText?: string; status: string; note?: string;
@@ -27,7 +26,6 @@ const image = `alt, credit, caption, "url": asset->url, "width": asset->metadata
 export const ARTICLE_FIELDS = `
     _id, _createdAt, title, intro, slidesCredit, tiktokUrl, "slug": slug.current, type, category, tags, accent,
     sources[]{name, url}, publishAt, updatedAt, previousSlugs,
-    "author": author->{name, role, bio, links[]{label, url}, photo{${image}}},
     cover{${image}}, slides[]{${image}},
     body[]{..., _type == "photo" => {${image}}, _type == "video" => {"image": image{${image}}}, _type == "gallery" => {"images": images[]{${image}}}}
 `;

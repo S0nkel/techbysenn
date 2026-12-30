@@ -120,54 +120,38 @@ export async function renderBlocks(blocks: Block[], accent: Accent, picture: Pic
   return (await Promise.all(html)).join('\n');
 }
 
-async function avatar(author: Article['data']['author'], accent: Accent, size: 'small' | 'big', picture: PictureMaker) {
-  const [box, text] = size === 'big' ? ['size-16', 'text-2xl'] : ['size-11', 'text-lg'];
-  if (author.photo)
-    return `<span class="${box} block shrink-0 overflow-hidden rounded-full [&_img]:size-full [&_img]:object-cover">${await picture(author.photo, { widths: [96, 192], max: 192, sizes: '4rem', eager: size === 'small' })}</span>`;
-  return `<span aria-hidden="true" data-accent="${accent}" class="${box} ${text} grid shrink-0 place-items-center rounded-full bg-(--accent) font-extrabold">${escape([...author.name][0]!.toUpperCase())}</span>`;
-}
-
-async function cover(photo: Photo, accent: Accent, picture: PictureMaker) {
-  const options = { widths: [360, 480, 720, 960, 1280], max: 1536, sizes: '(min-width: 50rem) 48rem, 94vw', eager: true };
-  // A wide photo fills the column. A square, tall or cut-out one gets a colored surface around it.
-  if (!photo.cutout && photo.width / photo.height >= 1.3)
-    return `<div class="mt-8">${await picture(photo, { ...options, class: 'block h-auto w-full rounded-card' })}</div>`;
-  const look = photo.cutout ? 'object-contain drop-shadow-[0_24px_32px_rgb(0_0_0/0.28)]' : 'rounded-3xl';
-  return `<div class="surface mt-8 grid place-items-center p-6 sm:p-10" data-accent="${accent}">${await picture(photo, { ...options, class: `h-auto w-auto max-w-full max-h-[26rem] ${look}` })}</div>`;
-}
-
 export type ArticleOptions = { picture: PictureMaker; email: string; url: string };
 
 /** The whole article: from the title down to "Report a typo". */
 export async function renderArticle(article: Article, { picture, email, url }: ArticleOptions): Promise<string> {
   const { data } = article;
-  const { author, accent } = data;
+  const { accent, cover } = data;
   const updated = data.updated && isoDay(data.updated) !== isoDay(data.date) ? data.updated : undefined;
   const typo = `mailto:${email}?subject=${encodeURIComponent(`Typo in "${data.title}"`)}&body=${encodeURIComponent(`${url}\n\nWhat is wrong:\n\nWhat it should be:\n`)}`;
   const heading = (text: string) => `<h2 class="text-xl font-extrabold tracking-[-0.03em]">${text}</h2>`;
 
+  // Title, text and picture together in one colored frame.
+  const size = data.title.length > 40 ? 'display-lg' : cover ? 'text-[clamp(3.4rem,7.5vw,6.75rem)]' : 'display-xl';
+  const look = cover?.cutout ? 'object-contain drop-shadow-[0_24px_32px_rgb(0_0_0/0.28)]' : 'rounded-3xl object-cover';
+
   return `
-<header>
-  <a href="${escape(to('/'))}" data-pagefind-ignore class="-ml-1 inline-flex min-h-11 items-center gap-2 font-semibold text-soft hover:text-ink">${icon(LEFT, 18)}All stories</a>
-  <p class="mt-5 flex flex-wrap items-center gap-2 text-sm font-semibold" data-pagefind-ignore>
-    <span data-accent="${accent}" class="rounded-full bg-(--accent) px-3.5 py-1.5">${data.type}</span>
-    <span class="rounded-full bg-surface px-3.5 py-1.5">${escape(data.category)}</span>
-    ${data.draft ? '<span class="rounded-full bg-ink px-3.5 py-1.5 text-page">Draft</span>' : ''}
+<header data-accent="${accent}" class="surface relative flex min-h-[28rem] flex-col p-6 sm:p-10 lg:min-h-[36rem] lg:p-14 ${cover ? 'lg:mb-10 lg:pr-[44%]' : ''}">
+  <p class="font-semibold">${data.type} · ${escape(data.category)}${data.draft ? '<span class="ml-2 rounded-full bg-ink px-3 py-1 text-sm text-page">Draft</span>' : ''}</p>
+  <h1 class="display mt-4 max-w-[12ch] ${size}">${escape(data.title)}</h1>
+  <p class="mt-6 max-w-[36rem] text-lg leading-snug font-medium sm:text-xl">${escape(data.description)}</p>
+  ${cover ? `<div class="mt-8 flex flex-1 items-center justify-center lg:absolute lg:top-10 lg:right-14 lg:-bottom-10 lg:mt-0 lg:w-[36%]">${await picture(cover, {
+    widths: [320, 480, 640, 960, 1280], max: 1600, sizes: '(min-width: 64rem) 32rem, 80vw', eager: true,
+    class: `mx-auto h-auto w-auto max-w-full max-h-[28rem] lg:max-h-full ${look}`,
+  })}</div>` : ''}
+  <p class="mt-auto pt-10 font-medium text-soft" data-pagefind-ignore>
+    <time datetime="${isoDay(data.date)}">${formatDate(data.date)}</time> · ${readingMinutes(article)} min read
+    ${updated ? `<span class="block">Updated <time datetime="${isoDay(updated)}">${formatDate(updated)}</time></span>` : ''}
   </p>
-  <h1 class="display mt-5 text-[clamp(2.5rem,7vw,4.25rem)]">${escape(data.title)}</h1>
-  <p class="mt-5 text-lg leading-snug font-medium text-soft sm:text-xl">${escape(data.description)}</p>
-  <div class="mt-6 flex items-center gap-3" data-pagefind-ignore>
-    ${await avatar(author, accent, 'small', picture)}
-    <div class="leading-snug">
-      <p class="font-semibold"><span class="sr-only">By </span>${escape(author.name)}</p>
-      <p class="text-[0.95rem] text-soft"><time datetime="${isoDay(data.date)}">${formatDate(data.date)}</time> · ${readingMinutes(article)} min read${updated ? `<span class="block">Updated <time datetime="${isoDay(updated)}">${formatDate(updated)}</time></span>` : ''}</p>
-    </div>
-  </div>
 </header>
-${data.cover ? await cover(data.cover, accent, picture) : ''}
-${data.type === 'Rumors' ? '<p class="mt-6 rounded-3xl bg-ink px-6 py-5 text-lg font-semibold text-page">This is a rumor. Apple has not confirmed it.</p>' : ''}
-${data.slides ? `<div class="mt-6">${await gallery(data.slides, accent, 'Slides', picture)}</div>` : ''}
-<div class="prose mt-10 max-w-none!">${await renderBlocks(article.blocks, accent, picture)}</div>
+${data.type === 'Rumors' ? '<p class="mt-5 rounded-card bg-ink px-6 py-5 text-lg font-semibold text-page sm:px-10">This is a rumor. Apple has not confirmed it.</p>' : ''}
+${data.slides ? `<div class="mt-5">${await gallery(data.slides, accent, 'Slides', picture)}</div>` : ''}
+<div class="mx-auto mt-14 max-w-[48rem] lg:mt-20">
+<div class="prose max-w-none!">${await renderBlocks(article.blocks, accent, picture)}</div>
 ${data.tags.length ? `<ul class="mt-10 flex flex-wrap gap-2" aria-label="Tags">${data.tags.map((tag) => `<li class="rounded-full bg-surface px-4 py-2 text-[0.95rem] font-medium">#${escape(tag.replace(/^#/, ''))}</li>`).join('')}</ul>` : ''}
 <div data-pagefind-ignore>
   <div class="mt-10 grid gap-6 border-t border-line pt-8 sm:grid-cols-2">
@@ -178,15 +162,7 @@ ${data.tags.length ? `<ul class="mt-10 flex flex-wrap gap-2" aria-label="Tags">$
     <button type="button" id="share" data-title="${escape(data.title)}" class="needs-script inline-flex h-14 cursor-pointer items-center gap-3 rounded-full bg-ink px-6 font-semibold text-page">${icon('M12 15V3.5M7.5 7.5 12 3l4.5 4.5M5 12v7.5h14V12', 19)}<span role="status">Share</span></button>
     ${data.tiktokUrl ? arrowButton(data.tiktokUrl, 'See it on TikTok') : ''}
   </div>
-  ${author.bio || author.role || author.links.length ? `<section class="mt-10 flex gap-5 rounded-card bg-surface p-6 sm:p-8" aria-label="About the author">
-    ${await avatar(author, accent, 'big', picture)}
-    <div class="min-w-0">
-      <p class="text-xl font-extrabold tracking-[-0.03em]">${escape(author.name)}</p>
-      ${author.role ? `<p class="text-soft">${escape(author.role)}</p>` : ''}
-      ${author.bio ? `<p class="mt-3 leading-relaxed whitespace-pre-line">${escape(author.bio)}</p>` : ''}
-      ${author.links.length ? `<ul class="mt-2 flex flex-wrap gap-x-5">${author.links.map((link) => `<li><a href="${safeLink(link.url)}" rel="noopener" class="inline-block py-2 font-semibold underline decoration-go decoration-2 underline-offset-4">${escape(link.label)}</a></li>`).join('')}</ul>` : ''}
-    </div>
-  </section>` : ''}
   <p class="mt-6"><a href="${escape(typo)}" class="inline-flex min-h-11 items-center gap-2 font-semibold text-soft hover:text-ink">${icon('M4 20h4L19 9l-4-4L4 16zM13 7l4 4', 18)}Report a typo</a></p>
+</div>
 </div>`;
 }
